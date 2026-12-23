@@ -15,7 +15,8 @@ source install/setup.bash
 | `omnibot_gazebo` | `launch/` (Gazebo, bridge, controller), `config/` (bridge & controller YAML), `rviz/odom.rviz` |
 | `omnibot_navigation` | `launch/` (Nav2 & SLAM), `config/` (parameter Nav2 & SLAM), `map/`, `behavior_trees/`, `rviz/` |
 | `omnibot_vision` | `srv/` (interface `Ask`, `AskImage`), `omnibot_vision/` (node & CLI Python), `launch/`, `scripts/` (wrapper tipis) |
-| `omnibot_gpsr` | `omnibot_gpsr/` (planner, search, task, CLI), `config/semantic_map.yaml`, `launch/`, `scripts/` (wrapper tipis), `test/` |
+| `task` | direktori pengelompokan package tugas (tanpa `package.xml`), mengikuti pola `src/task/` |
+| `task/gpsr` | package ROS `gpsr` untuk GPSR: modul Python `omnibot_gpsr/` (`planner`, `search`, `task`, `cli`), `config/semantic_map.yaml`, `launch/`, `scripts/` (wrapper tipis), `test/` |
 
 Furnitur di `apartment.sdf` didesain ulang secara visual dengan palet interior
 (walnut, oak, krem, sage, biru debu, dan aksen logam). Geometri collision
@@ -119,8 +120,8 @@ colcon build --symlink-install --packages-select omnibot_vision
 source install/setup.bash
 ```
 
-Dengan symlink install, launch mendeteksi `.venv-vqa` di samping direktori
-paket. Untuk instalasi biasa, aktifkan `source .venv-vqa/bin/activate`
+Dengan symlink install, launch dan script mendeteksi `.venv-vqa` di root
+workspace. Untuk instalasi biasa, aktifkan `source .venv-vqa/bin/activate`
 sebelum menjalankan launch VQA.
 
 ### GPSR — mencari Coke di dapur
@@ -134,9 +135,9 @@ Pada mesin baru, selesaikan instalasi VQA di atas, lalu dari root workspace:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-.venv-vqa/bin/python -m pip install -r omnibot_gpsr/requirements.txt
+.venv-vqa/bin/python -m pip install -r task/gpsr/requirements.txt
 .venv-vqa/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B-Instruct', allow_patterns=['*.json','*.txt','model.safetensors'])"
-colcon build --symlink-install --packages-up-to omnibot_gpsr
+colcon build --symlink-install --packages-up-to gpsr
 ```
 
 Di kedua terminal, jalankan `source /opt/ros/jazzy/setup.bash` lalu
@@ -146,7 +147,7 @@ publisher untuk robot yang sama.
 **Terminal 1** menjalankan Gazebo, Nav2, RViz dan SmolVLM sekaligus.
 
 ```bash
-ros2 launch omnibot_gpsr gpsr.launch.py
+ros2 launch gpsr gpsr.launch.py
 ```
 
 Tambahkan `headless:=true` untuk menjalankan tanpa GUI. Tunggu sampai
@@ -156,16 +157,16 @@ VQA menampilkan `Ready`.
 **Terminal 2** menjalankan satu perintah teks per percobaan. Pilih salah satu.
 
 ```bash
-ros2 run omnibot_gpsr gpsr --text "Get me a coke from the kitchen."
-ros2 run omnibot_gpsr gpsr --text "Go to the kitchen, find a coke, and bring it to me."
-ros2 run omnibot_gpsr gpsr --text "Find a coke in the apartment."
+ros2 run gpsr gpsr --text "Get me a coke from the kitchen."
+ros2 run gpsr gpsr --text "Go to the kitchen, find a coke, and bring it to me."
+ros2 run gpsr gpsr --text "Find a coke in the apartment."
 ```
 
 - Gunakan input teks bahasa Inggris lewat `--text`. Tambahkan `--plan-only`
   untuk mencetak rencana tanpa menggerakkan robot.
 - CLI memuat Qwen2.5-0.5B-Instruct secara lokal di CPU. Model memilih
   intent (ambil, cari, atau tolak) serta titik observasi berikutnya
-  dari peta semantik (`omnibot_gpsr/config/semantic_map.yaml`) berdasarkan
+  dari peta semantik (`task/gpsr/config/semantic_map.yaml`) berdasarkan
   jarak rute Nav2, konteks lokasi, dan riwayat pengamatan VLM.
   Perintah harus menyebut Coke atau cola; jika nama ruangan (mis. `kitchen`)
   disebutkan, pencarian dibatasi pada ruangan tersebut, sedangkan jika tidak

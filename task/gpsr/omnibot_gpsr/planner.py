@@ -16,7 +16,7 @@ class View:
 
 
 def load_views():
-    root = Path(get_package_share_directory('omnibot_gpsr'))
+    root = Path(get_package_share_directory('gpsr'))
     rooms = yaml.safe_load((root / 'config/semantic_map.yaml').read_text())
     views = {}
     for room, places in rooms.items():

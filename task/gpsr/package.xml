@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>omnibot_gpsr</name>
+  <name>gpsr</name>
   <version>0.1.0</version>
-  <description>GPSR kitchen search with Nav2, VQA and RGB-D.</description>
+  <description>General Purpose Service Robot task with Nav2, VQA and RGB-D.</description>
   <maintainer email="user@example.com">athome</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

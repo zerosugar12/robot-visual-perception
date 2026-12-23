@@ -1,0 +1,1 @@
+-r ../../omnibot_vision/requirements.txt

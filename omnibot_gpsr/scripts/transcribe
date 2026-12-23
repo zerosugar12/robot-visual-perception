@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Transcribe one local 16 kHz recording without uploading or saving microphone audio."""
+import subprocess
+import sys
+import wave
+
+import numpy as np
+from faster_whisper import WhisperModel
+
+if sys.argv[1] == '-':
+    print('Speak now (7 seconds)...', file=sys.stderr, flush=True)
+    raw = subprocess.check_output(['arecord', '-q', '-t', 'raw', '-f', 'S16_LE',
+                                   '-c', '1', '-r', '16000', '-d', '7'])
+else:
+    with wave.open(sys.argv[1]) as wav:
+        if wav.getparams()[:3] != (1, 2, 16000):
+            sys.exit('Expected mono PCM16 WAV at 16000 Hz')
+        raw = wav.readframes(16000 * 20)
+audio = np.frombuffer(raw, dtype='<i2').astype(np.float32) / 32768
+model = WhisperModel('base.en', device='cpu', compute_type='int8', local_files_only=True)
+segments, _ = model.transcribe(audio, language='en', vad_filter=True)
+print(' '.join(s.text.strip() for s in segments))

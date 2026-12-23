@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>omnibot_navigation</name>
+  <version>1.0.0</version>
+  <description>Omnibot navigation and SLAM in the apartment world</description>
+  <maintainer email="user@example.com">athome</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>omnibot_gazebo</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

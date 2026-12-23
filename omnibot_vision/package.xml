@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>omnibot_vision</name>
+  <version>0.1.0</version>
+  <description>Local visual question answering from the OmniBot RGB camera.</description>
+  <maintainer email="user@example.com">athome</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <depend>sensor_msgs</depend>
+  <exec_depend>python3-pil</exec_depend>
+  <member_of_group>rosidl_interface_packages</member_of_group>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

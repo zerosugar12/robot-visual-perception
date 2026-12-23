@@ -1,0 +1,12 @@
+# Build artifacts
+build/
+install/
+log/
+.pytest_cache/
+
+# Local VQA virtualenv
+.venv-vqa/
+
+# Python caches
+__pycache__/
+*.py[cod]

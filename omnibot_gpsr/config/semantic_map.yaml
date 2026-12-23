@@ -1,0 +1,42 @@
+# Observation poses [x, y, yaw] in map (metres, radians). No object positions.
+kitchen:
+  counter:
+    surface: counter
+    pose: [2.45, 1.63, 1.31]
+    context: Main kitchen countertop for canned drinks, beverage preparation and storage.
+  dining table:
+    surface: dining table
+    pose: [0.62, 0.65, 0.0]
+    context: Meals and drinks, seen from the west.
+  counter left:
+    surface: counter
+    pose: [2.08, 1.81, 0.80]
+    context: Side view of the counter, useful if cans were hidden behind other items.
+  shelves:
+    surface: area by the shelves
+    pose: [1.15, 1.94, 1.36]
+    context: Closed storage unit. Only the floor by the doors can be checked.
+living room:
+  coffee table:
+    surface: coffee table
+    pose: [-1.65, -0.53, -1.57]
+    context: Guests set snacks and beverages here.
+  armchairs:
+    surface: armchairs
+    pose: [-0.62, -1.48, -2.31]
+    context: Seats beside the coffee table.
+bedroom:
+  bed:
+    surface: bed
+    pose: [-1.40, 1.00, 1.57]
+    context: Bed and nearby personal items.
+study:
+  desk:
+    surface: desk
+    pose: [1.68, -1.14, 0.86]
+    context: Work surface for books and items left while studying.
+entrance:
+  cabinet:
+    surface: cabinet
+    pose: [0.75, -1.75, -1.57]
+    context: Hallway cabinet for items placed near the door.

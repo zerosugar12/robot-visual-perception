@@ -1,8 +1,28 @@
+# OmniBot At-Home Simulation Workspace
+
 Build:
 ```bash
-colcon build
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
 source install/setup.bash
 ```
+
+### Struktur workspace
+
+| Package | Isi utama |
+| --- | --- |
+| `omnibot_description` | `urdf/omnibot_robot.urdf.xacro`, `worlds/apartment.sdf` (denah, furnitur, kaleng simulasi) |
+| `omnibot_gazebo` | `launch/` (Gazebo, bridge, controller), `config/` (bridge & controller YAML), `rviz/odom.rviz` |
+| `omnibot_navigation` | `launch/` (Nav2 & SLAM), `config/` (parameter Nav2 & SLAM), `map/`, `behavior_trees/`, `rviz/` |
+| `omnibot_vision` | `srv/` (interface `Ask`, `AskImage`), `omnibot_vision/` (node & CLI Python), `launch/`, `scripts/` (wrapper tipis) |
+| `omnibot_gpsr` | `omnibot_gpsr/` (planner, search, task, CLI), `config/semantic_map.yaml`, `launch/`, `scripts/` (wrapper tipis), `test/` |
+
+Furnitur di `apartment.sdf` didesain ulang secara visual dengan palet interior
+(walnut, oak, krem, sage, biru debu, dan aksen logam). Geometri collision
+aslinya dipertahankan agar peta navigasi `apartment.pgm` tetap valid; tinggi
+permukaan meja kopi (`0,40 m`), countertop dapur (`0,85 m`), dan meja makan
+(`0,75 m`) tidak berubah. Folder `build/`, `install/`, `log/`, `.venv-vqa/`,
+serta cache Python diabaikan oleh `.gitignore`.
 
 Gazebo:
 ```bash
@@ -32,7 +52,7 @@ ros2 launch omnibot_navigation navigation.launch.py
 ### Kamera RGB-D
 
 Jalankan Gazebo seperti di atas. RViz odometri menampilkan panel RGB dan Depth.
-Kamera berada 1,15 m di atas base_link dan menghadap ke depan (+X)
+Kamera berada 0,92 m di atas base_link dan menghadap ke depan (+X)
 dengan kemiringan 15° ke bawah. Kamera menggunakan resolusi
 640 × 480, FOV horizontal 90°, rentang 0,1–5 m dan target 10 Hz waktu simulasi.
 

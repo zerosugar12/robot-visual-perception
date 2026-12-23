@@ -4,7 +4,7 @@ Direktori ini mengelompokkan package tugas RoboCup@Home, mengikuti struktur
 `src/task/` pada workspace acuan.
 
 - `gpsr/` — package ROS **General Purpose Service Robot** (`gpsr`).
-  - `gpsr/omnibot_gpsr/` — modul Python implementasi GPSR (`planner`, `search`,
+  - `gpsr/athomesim_gpsr/` — modul Python implementasi GPSR (`planner`, `search`,
     `task`, `cli`).
   - `gpsr/config/`, `gpsr/launch/`, `gpsr/scripts/`, `gpsr/test/` — konfigurasi,
     launch, entry point, dan unit test.

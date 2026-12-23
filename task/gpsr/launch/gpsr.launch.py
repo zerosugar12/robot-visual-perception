@@ -14,7 +14,7 @@ def include(package, name, **args):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false'),
-        include('omnibot_navigation', 'navigation.launch.py',
+        include('athomesim_navigation', 'navigation.launch.py',
                 headless=LaunchConfiguration('headless')),
-        include('omnibot_vision', 'vqa.launch.py', image_size='512'),
+        include('athomesim_vision', 'vqa.launch.py', image_size='512'),
     ])

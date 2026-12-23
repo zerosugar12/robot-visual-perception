@@ -1,7 +1,7 @@
 # GPSR task package
 
 Package ROS 2 `gpsr` untuk tugas General Purpose Service Robot. Kode implementasi
-berada di modul Python `omnibot_gpsr/` di dalam package ini.
+berada di modul Python `athomesim_gpsr/` di dalam package ini.
 
 ```bash
 ros2 launch gpsr gpsr.launch.py

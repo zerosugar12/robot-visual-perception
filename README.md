@@ -1,4 +1,4 @@
-# OmniBot At-Home Simulation Workspace
+# AthomeSim At-Home Simulation Workspace
 
 Build:
 ```bash
@@ -11,12 +11,12 @@ source install/setup.bash
 
 | Package | Isi utama |
 | --- | --- |
-| `omnibot_description` | `urdf/omnibot_robot.urdf.xacro`, `worlds/apartment.sdf` (denah, furnitur, kaleng simulasi) |
-| `omnibot_gazebo` | `launch/` (Gazebo, bridge, controller), `config/` (bridge & controller YAML), `rviz/odom.rviz` |
-| `omnibot_navigation` | `launch/` (Nav2 & SLAM), `config/` (parameter Nav2 & SLAM), `map/`, `behavior_trees/`, `rviz/` |
-| `omnibot_vision` | `srv/` (interface `Ask`, `AskImage`), `omnibot_vision/` (node & CLI Python), `launch/`, `scripts/` (wrapper tipis) |
+| `athomesim_description` | `urdf/athomesim_robot.urdf.xacro`, `worlds/apartment.sdf` (denah, furnitur, kaleng simulasi) |
+| `athomesim_gazebo` | `launch/` (Gazebo, bridge, controller), `config/` (bridge & controller YAML), `rviz/odom.rviz` |
+| `athomesim_navigation` | `launch/` (Nav2 & SLAM), `config/` (parameter Nav2 & SLAM), `map/`, `behavior_trees/`, `rviz/` |
+| `athomesim_vision` | `srv/` (interface `Ask`, `AskImage`), `athomesim_vision/` (node & CLI Python), `launch/`, `scripts/` (wrapper tipis) |
 | `task` | direktori pengelompokan package tugas (tanpa `package.xml`), mengikuti pola `src/task/` |
-| `task/gpsr` | package ROS `gpsr` untuk GPSR: modul Python `omnibot_gpsr/` (`planner`, `search`, `task`, `cli`), `config/semantic_map.yaml`, `launch/`, `scripts/` (wrapper tipis), `test/` |
+| `task/gpsr` | package ROS `gpsr` untuk GPSR: modul Python `athomesim_gpsr/` (`planner`, `search`, `task`, `cli`), `config/semantic_map.yaml`, `launch/`, `scripts/` (wrapper tipis), `test/` |
 
 Furnitur di `apartment.sdf` didesain ulang secara visual dengan palet interior
 (walnut, oak, krem, sage, biru debu, dan aksen logam). Geometri collision
@@ -27,12 +27,12 @@ serta cache Python diabaikan oleh `.gitignore`.
 
 Gazebo:
 ```bash
-ros2 launch omnibot_gazebo gazebo.launch.py
+ros2 launch athomesim_gazebo gazebo.launch.py
 ```
 
 Buat Map:
 ```bash
-ros2 launch omnibot_navigation slam.launch.py
+ros2 launch athomesim_navigation slam.launch.py
 ```
 
 Teleop (terminal baru):
@@ -42,12 +42,12 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
 Simpan Map:
 ```bash
-ros2 run nav2_map_server map_saver_cli -f omnibot_navigation/map/apartment
+ros2 run nav2_map_server map_saver_cli -f athomesim_navigation/map/apartment
 ```
 
 Navigasi:
 ```bash
-ros2 launch omnibot_navigation navigation.launch.py
+ros2 launch athomesim_navigation navigation.launch.py
 ```
 
 ### Kamera RGB-D
@@ -73,7 +73,7 @@ ros2 topic echo /camera/camera_info --once
 ros2 topic echo /camera/depth_image --once --no-arr
 ```
 
-### Visual Question Answering (omnibot_vision)
+### Visual Question Answering (athomesim_vision)
 
 SmolVLM-256M-Instruct menjawab pertanyaan bahasa Inggris dari satu gambar RGB
 terbaru. Inferensi berjalan lokal di CPU saat ada pertanyaan. Node tidak membaca
@@ -86,17 +86,17 @@ source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ```
 
-1. Terminal 1 menjalankan `ros2 launch omnibot_gazebo gazebo.launch.py`.
-2. Terminal 2 menjalankan `ros2 launch omnibot_vision vqa.launch.py`.
-3. Setelah muncul `Ready: /vision/ask`, jalankan `ros2 run omnibot_vision vqa_cli`
+1. Terminal 1 menjalankan `ros2 launch athomesim_gazebo gazebo.launch.py`.
+2. Terminal 2 menjalankan `ros2 launch athomesim_vision vqa.launch.py`.
+3. Setelah muncul `Ready: /vision/ask`, jalankan `ros2 run athomesim_vision vqa_cli`
    di terminal 3. Ketik `exit` untuk keluar.
 
 Arahkan kamera ke objek terlebih dahulu, misalnya dengan teleop. Pertanyaan
 sekali jalan dan pemanggilan service ROS 2 secara langsung juga didukung:
 
 ```bash
-ros2 run omnibot_vision vqa_cli "What do you see?"
-ros2 service call /vision/ask omnibot_vision/srv/Ask "{question: 'What color is the bottle?'}"
+ros2 run athomesim_vision vqa_cli "What do you see?"
+ros2 service call /vision/ask athomesim_vision/srv/Ask "{question: 'What color is the bottle?'}"
 ```
 
 Parameter launch `image_topic` memakai `/camera/image` secara default.
@@ -114,9 +114,9 @@ environment dan mengunduh bobot model sekali saja:
 source /opt/ros/jazzy/setup.bash
 python3 -m venv --system-site-packages .venv-vqa
 touch .venv-vqa/COLCON_IGNORE
-.venv-vqa/bin/python -m pip install -r omnibot_vision/requirements.txt
+.venv-vqa/bin/python -m pip install -r athomesim_vision/requirements.txt
 .venv-vqa/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('HuggingFaceTB/SmolVLM-256M-Instruct', allow_patterns=['*.json','*.txt','model.safetensors'], ignore_patterns=['onnx/*'])"
-colcon build --symlink-install --packages-select omnibot_vision
+colcon build --symlink-install --packages-select athomesim_vision
 source install/setup.bash
 ```
 

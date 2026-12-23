@@ -3,8 +3,8 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from omnibot_gpsr.planner import VIEWS, LanguagePolicy
-from omnibot_gpsr.task import candidates, grounded
+from athomesim_gpsr.planner import VIEWS, LanguagePolicy
+from athomesim_gpsr.task import candidates, grounded
 
 
 def test_intent_and_view_choices():

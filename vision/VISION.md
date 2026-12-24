@@ -36,14 +36,14 @@ Untuk instalasi salinan, build ulang setelah mengubah konfigurasi atau model.
 ## Eksperimen satu gambar
 
 ```bash
-.venv-vision/bin/python vision/scripts/compare_detectors.py \
+.venv-vision/bin/python vision/scripts/benchmark_detector.py \
   --image vision/reports/detector_eval/frames/a_counter.png \
-  --query "can" --repeats 5 --output /tmp/vision-comparison
+  --query "can" --repeats 5 --output /tmp/vision-benchmark
 ```
 
-Buka `/tmp/vision-comparison/report.html` untuk melihat kotak dan waktu
-inferensi. Perintah ini hanya mengukur proposal OWL-ViT. Untuk verifikasi
-SmolVLM, lihat [metode evaluasi](reports/detector_eval/metode.md).
+Buka `/tmp/vision-benchmark/report.html` untuk melihat benchmark waktu dan
+kotak deteksi OWL-ViT. Untuk verifikasi SmolVLM, lihat
+[metode evaluasi](reports/benchmark.md).
 Reproduksi penuh menulis ulang prediksi dan hasil di direktori evaluasi.
 
 CMake memilih `.venv-vision/bin/python` di root workspace jika tersedia.

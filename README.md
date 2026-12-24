@@ -2,7 +2,7 @@
 
 Open-vocabulary object search in a simulated apartment using **OWL-ViT** for detection and **SmolVLM** for verification. The robot uses RGB-D data to locate objects on the map and Nav2 to move between viewpoints.
 
-On [12 simulated images](vision/reports/detector_eval/metode.md), OWL-ViT found 18 of 21 targets after verification.
+On [12 simulated images](vision/reports/benchmark.md), OWL-ViT found 18 of 21 targets after verification.
 
 ## Setup
 

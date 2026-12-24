@@ -1,5 +1,5 @@
 #include <pybind11/embed.h>
-#include "strip.hpp"
+#include <vision/strip.hpp>
 
 #include <pybind11/stl.h>
 #include <algorithm>

@@ -20,6 +20,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 rosidl_get_typesupport_target(vision_typesupport ${PROJECT_NAME} rosidl_typesupport_cpp)
 add_executable(vision_node src/main.cpp)
 target_compile_features(vision_node PRIVATE cxx_std_17)
+target_include_directories(vision_node PRIVATE include)
 ament_target_dependencies(vision_node rclcpp sensor_msgs)
 target_link_libraries(vision_node pybind11::embed "${vision_typesupport}")
 set(vision_python "${CMAKE_CURRENT_SOURCE_DIR}/../.venv-vision/bin/python")
@@ -31,7 +32,10 @@ install(TARGETS vision_node DESTINATION lib/${PROJECT_NAME})
 
 pybind11_add_module(pipeline MODULE NO_EXTRAS src/pipeline.cpp)
 target_compile_features(pipeline PRIVATE cxx_std_17)
+target_include_directories(pipeline PRIVATE include)
 install(TARGETS pipeline LIBRARY DESTINATION ${PYTHON_INSTALL_DIR}/vision)
+
+install(DIRECTORY include/ DESTINATION include)
 
 # The rosidl generator already installs the vision Python package;
 # add the node modules next to the generated srv interfaces.

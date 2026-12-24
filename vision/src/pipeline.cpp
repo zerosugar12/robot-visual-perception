@@ -1,6 +1,6 @@
 // Native pipeline shared by the ROS process and offline Python experiments.
 #include <pybind11/pybind11.h>
-#include "strip.hpp"
+#include <vision/strip.hpp>
 
 #include <pybind11/stl.h>
 

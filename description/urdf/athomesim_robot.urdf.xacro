@@ -87,11 +87,9 @@
     <sensor name="gpu_lidar" type="gpu_lidar">
       <topic>/scan</topic>
       <update_rate>15</update_rate>
-      <!-- Konvensi ros_gz (sama seperti TurtleBot3 Nav2): override frame_id
-        pesan /scan agar = lidar_link. Warning SDF "not defined, Copying"
-        itu harmless. Tanpa ini frame jadi 'athomesim/base_footprint/gpu_lidar'
-        yang tidak ada di TF tree -> scan di-drop AMCL/costmap/RViz. -->
-      <gz_frame_id>lidar_link</gz_frame_id>
+      <!-- frame_id /scan diatur di gazebo/config/bridge.yaml (lidar_link).
+        Jangan taruh <gz_frame_id> di sini karena bukan elemen SDF sensor
+        dan memicu warning parser Gazebo. -->
       <ray>
         <scan>
           <horizontal>
@@ -224,7 +222,6 @@
   <gazebo reference="camera_link">
     <sensor name="rgbd_camera" type="rgbd_camera">
       <topic>/camera</topic>
-      <gz_frame_id>camera_link</gz_frame_id>
       <always_on>true</always_on>
       <update_rate>10</update_rate>
       <camera>

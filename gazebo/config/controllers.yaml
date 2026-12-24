@@ -1,6 +1,7 @@
 controller_manager:
   ros__parameters:
-    update_rate: 50
+    # Cocokkan dengan max_step_size 0.005 s di apartment.sdf (200 Hz).
+    update_rate: 200
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster

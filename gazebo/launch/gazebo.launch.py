@@ -88,10 +88,19 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration('rviz')),
     )
 
+    # Hindari warning libEGL Mesa saat memilih driver NVIDIA untuk render sensor.
+    egl_env = []
+    nvidia_egl = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json'
+    if (not os.environ.get('__EGL_VENDOR_LIBRARY_FILENAMES')
+            and os.path.exists('/dev/nvidia0') and os.path.isfile(nvidia_egl)):
+        egl_env.append(SetEnvironmentVariable(
+            name='__EGL_VENDOR_LIBRARY_FILENAMES', value=nvidia_egl))
+
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('rviz', default_value='true',
                               description='Launch debug odom RViz (set false when included from navigation.launch)'),
+        *egl_env,
         SetEnvironmentVariable(
             name='GZ_SIM_RESOURCE_PATH',
             value=[

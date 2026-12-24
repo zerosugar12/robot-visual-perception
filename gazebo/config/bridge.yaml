@@ -9,6 +9,7 @@
   ros_type_name: sensor_msgs/msg/LaserScan
   gz_type_name: gz.msgs.LaserScan
   direction: GZ_TO_ROS
+  frame_id: lidar_link
 
 - ros_topic_name: /camera/image
   gz_topic_name: /camera/image
@@ -16,6 +17,7 @@
   gz_type_name: gz.msgs.Image
   direction: GZ_TO_ROS
   lazy: true
+  frame_id: camera_optical_frame
 
 - ros_topic_name: /camera/depth_image
   gz_topic_name: /camera/depth_image
@@ -23,6 +25,7 @@
   gz_type_name: gz.msgs.Image
   direction: GZ_TO_ROS
   lazy: true
+  frame_id: camera_optical_frame
 
 - ros_topic_name: /camera/camera_info
   gz_topic_name: /camera/camera_info
@@ -30,6 +33,7 @@
   gz_type_name: gz.msgs.CameraInfo
   direction: GZ_TO_ROS
   lazy: true
+  frame_id: camera_optical_frame
 
 - ros_topic_name: /camera/points
   gz_topic_name: /camera/points

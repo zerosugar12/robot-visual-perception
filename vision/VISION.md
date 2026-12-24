@@ -27,8 +27,7 @@ Parameter launch seperti `image_size:=512` berlaku untuk proses tersebut.
 Task Manager dan evaluasi memakai `search_image_size` untuk verifikasi VLM.
 
 Semua path model relatif terhadap `vision/models/`. Skrip unduhan
-menyiapkan SmolVLM di `smolvlm/`, OWL-ViT di `owlvit/`, YOLO-World di
-`yolo-world/` dan encoder teks CLIP di `clip/`. Bobot diabaikan Git.
+menyiapkan SmolVLM di `smolvlm/` dan OWL-ViT di `owlvit/`. Bobot diabaikan Git.
 Jalankan skrip setelah clone atau ketika ada model yang belum tersedia.
 
 Dengan `--symlink-install`, mulai ulang proses setelah mengubah konfigurasi.
@@ -43,8 +42,8 @@ Untuk instalasi salinan, build ulang setelah mengubah konfigurasi atau model.
 ```
 
 Buka `/tmp/vision-comparison/report.html` untuk melihat kotak dan waktu
-inferensi. Perintah ini hanya membandingkan proposal detektor. Untuk
-verifikasi SmolVLM, lihat [metode evaluasi](reports/detector_eval/metode.md).
+inferensi. Perintah ini hanya mengukur proposal OWL-ViT. Untuk verifikasi
+SmolVLM, lihat [metode evaluasi](reports/detector_eval/metode.md).
 Reproduksi penuh menulis ulang prediksi dan hasil di direktori evaluasi.
 
 CMake memilih `.venv-vision/bin/python` di root workspace jika tersedia.
@@ -65,7 +64,7 @@ Python cukup dengan memulai ulang proses.
   `vision.pipeline`. Jalankan build dan source workspace sebelum
   mengimpor modul tersebut, termasuk untuk evaluasi offline.
 - [src/vlm.py](src/vlm.py) menyediakan `SmolVLM.infer(image, question)` untuk gambar PIL.
-- [src/detector.py](src/detector.py) menyediakan `Grounder` (OWL-ViT), `YoloWorldGrounder`, dan
+- [src/detector.py](src/detector.py) menyediakan `Grounder` (OWL-ViT) dan
   pengaturan akses GPU bersama.
 
 Untuk eksperimen offline, gunakan API Python dari modul C++ yang sudah dibangun.
@@ -87,8 +86,8 @@ ke peta dan navigasi. Perubahan C++ memerlukan build ulang.
 
 ## Integrasi dengan task manager
 
-`/vision/locate` menerima target, gambar, dan pilihan detektor (`owlvit` atau
-`yolo-world`). Mode `score_only` memberi skor untuk gambar RGB tersimpan.
+`/vision/locate` menerima target dan gambar. Mode `score_only` memberi skor
+untuk gambar RGB tersimpan. Ambang OWL-ViT dapat diatur lewat `threshold`.
 Untuk lokalisasi, sertakan depth 32FC1 terdaftar dan CameraInfo. Periksa
 `success` untuk status pemrosesan dan `found` untuk hasil verifikasi.
 `point` memakai meter dalam frame kamera dan `box` memakai piksel (x, y, w, h).

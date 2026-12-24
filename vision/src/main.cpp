@@ -66,9 +66,8 @@ class VisionNode final : public rclcpp::Node {
     auto defaults = py::module_::import("vision.detector").attr("DEFAULTS").cast<py::dict>();
     auto model = declare_parameter("model", defaults["model"].cast<std::string>());
     auto edge = declare_parameter("image_size", defaults["image_size"].cast<int>());
-    auto weights = declare_parameter("yolo_weights", defaults["yolo_weights"].cast<std::string>());
     RCLCPP_INFO(get_logger(), "Loading %s for CUDA FP16 inference", model.c_str());
-    runtime_ = py::module_::import("vision.pipeline").attr("VisionRuntime")(model, edge, weights);
+    runtime_ = py::module_::import("vision.pipeline").attr("VisionRuntime")(model, edge);
 
     // The default service group serializes inference. Camera callbacks stay independent.
     camera_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
@@ -145,10 +144,10 @@ class VisionNode final : public rclcpp::Node {
       if (target.empty()) throw std::invalid_argument("Specify a target");
       auto image = rgb_array(req.image);
       if (req.score_only) {
-        res.score = runtime_.attr("score")(image, target, req.detector, req.threshold).cast<double>();
+        res.score = runtime_.attr("score")(image, target, req.threshold).cast<double>();
       } else {
         auto result = runtime_.attr("locate")(image, depth_array(req), req.info.k, target,
-            req.surface, req.references, req.relation, req.selector, req.detector, req.threshold)
+            req.surface, req.references, req.relation, req.selector, req.threshold)
             .cast<py::tuple>();
         res.evidence = result[1].cast<std::string>();
         auto region = result[0];

@@ -10,7 +10,7 @@ from torch.hub import download_url_to_file
 def main():
     root = Path(__file__).resolve().parents[1]
     config = yaml.safe_load((root / 'config.yaml').read_text())
-    for name in ('smolvlm', 'owlvit', 'yolo-world', 'clip'):
+    for name in ('smolvlm', 'owlvit'):
         spec = config[name]
         path = root / 'models' / spec['path']
         if 'repo' in spec:

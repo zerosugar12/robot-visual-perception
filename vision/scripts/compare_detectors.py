@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare CUDA detectors on the same saved RGB frame."""
+"""Measure OWL-ViT on a saved RGB frame."""
 import argparse
 from base64 import b64encode
 from html import escape
@@ -12,7 +12,7 @@ from time import perf_counter
 import numpy as np
 from PIL import Image, ImageDraw
 
-from vision.detector import CONFIG, MODELS, Grounder, YoloWorldGrounder
+from vision.detector import CONFIG, Grounder
 
 
 def measure(detector, rgb, query):
@@ -53,9 +53,7 @@ def main():
     parser.add_argument('--query', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--repeats', type=int, default=5)
-    parser.add_argument('--owl-threshold', type=float, default=CONFIG['owlvit']['threshold'])
-    parser.add_argument('--yolo-threshold', type=float, default=CONFIG['yolo-world']['threshold'])
-    parser.add_argument('--yolo-weights', type=Path, default=MODELS['yolo-world'])
+    parser.add_argument('--threshold', type=float, default=CONFIG['owlvit']['threshold'])
     args = parser.parse_args()
     query = args.query.strip()
     if args.repeats < 1 or not query:
@@ -63,32 +61,23 @@ def main():
 
     frame = Image.open(args.image).convert('RGB')
     rgb = np.asarray(frame)
-    results = []
-    for name, threshold, factory in (
-        ('OWL-ViT', args.owl_threshold, Grounder),
-        ('YOLO-World-S', args.yolo_threshold,
-         lambda threshold: YoloWorldGrounder(threshold, args.yolo_weights)),
-    ):
-        detector = factory(threshold)
-        _, first_ms = measure(detector, rgb, query)
-        durations = []
-        for _ in range(args.repeats):
-            detections, duration = measure(detector, rgb, query)
-            durations.append(duration)
-        del detector
-        result = dict(model=name, threshold=threshold, detections=detections,
-                      first_ms=first_ms, median_ms=median(durations), repeat_ms=durations)
-        results.append(result)
-        print(json.dumps(result), flush=True)
+    detector = Grounder(args.threshold)
+    _, first_ms = measure(detector, rgb, query)
+    durations = []
+    for _ in range(args.repeats):
+        detections, duration = measure(detector, rgb, query)
+        durations.append(duration)
+    del detector
+    result = dict(model='OWL-ViT', threshold=args.threshold, detections=detections,
+                  first_ms=first_ms, median_ms=median(durations), repeat_ms=durations)
+    print(json.dumps(result), flush=True)
 
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / 'results.json').write_text(json.dumps(
-        dict(image=str(args.image.resolve()), query=query, results=results), indent=2) + '\n')
-    scale = max(result['median_ms'] for result in results)
-    panels = ''.join(render_panel(frame, result, color, scale) for result, color in
-                     zip(results, ('#1976d2', '#c65c16')))
+        dict(image=str(args.image.resolve()), query=query, results=[result]), indent=2) + '\n')
+    panel = render_panel(frame, result, '#1976d2', max(result['median_ms'], 1))
     (args.output / 'report.html').write_text(f'''<!doctype html>
-<html lang="id"><meta charset="utf-8"><title>Perbandingan detektor</title>
+<html lang="id"><meta charset="utf-8"><title>Pengukuran detektor</title>
 <style>
 body {{font: 15px/1.45 system-ui,sans-serif; margin: 0;}}
 main {{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}}
@@ -100,10 +89,10 @@ ul {{padding-left:18px;overflow-wrap:anywhere}}
 .chart span {{display:block;height:100%}}
 </style>
 <p>Kueri <strong>{escape(query)}</strong> · satu frame RGB {frame.width} × {frame.height}
-· CUDA FP16 · {args.repeats} pengulangan per model</p>
-<main>{panels}</main>
+· CUDA FP16 · {args.repeats} pengulangan</p>
+<main>{panel}</main>
 <p>Waktu panggilan detektor mencakup persiapan kueri dan perpindahan model.
-Skor proposal memakai skala per model. Kotak belum melalui verifikasi SmolVLM.</p>
+Kotak belum melalui verifikasi SmolVLM.</p>
 </html>''')
     print(args.output.resolve() / 'report.html')
 

@@ -2,6 +2,4 @@ torch>=2.2
 torchvision>=0.17
 transformers==4.57.6
 Pillow>=10
-ultralytics==8.4.177
 PyYAML>=6
-clip @ git+https://github.com/ultralytics/CLIP.git@7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40

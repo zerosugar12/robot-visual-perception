@@ -35,7 +35,7 @@ using Info = sensor_msgs::msg::CameraInfo;
 using ResultCode = rclcpp_action::ResultCode;
 
 struct Options {
-  std::string text, detector = "owlvit", memory;
+  std::string text, memory;
   double threshold = 0;
   bool preview = false;
 };
@@ -234,7 +234,6 @@ class TaskNode final : public rclcpp::Node, public Robot {
     request->references = m.references;
     request->relation = m.relation;
     request->selector = m.selector;
-    request->detector = options_.detector;
     request->threshold = options_.threshold;
     return request;
   }
@@ -257,15 +256,12 @@ int run(int argc, char **argv) {
       ("help,h", "Show usage")
       ("text", po::value(&opts.text)->required(), "English command")
       ("plan-only", po::bool_switch(&opts.preview), "Preview without ROS or robot motion")
-      ("detector", po::value(&opts.detector), "owlvit (default) or yolo-world")
-      ("threshold", po::value(&opts.threshold), "Proposal threshold in (0,1]")
+      ("threshold", po::value(&opts.threshold), "OWL-ViT proposal threshold in (0,1]")
       ("visual-memory", po::value(&opts.memory), "Directory for RGB observations");
   po::variables_map args;
   po::store(po::parse_command_line(argc, argv, cli), args);
   if (args.count("help")) { std::cout << cli << '\n'; return 0; }
   po::notify(args);
-  if (opts.detector != "owlvit" && opts.detector != "yolo-world")
-    throw std::invalid_argument("Expected owlvit or yolo-world");
   if (args.count("threshold") && !(opts.threshold > 0 && opts.threshold <= 1))
     throw std::invalid_argument("--threshold must be in (0, 1]");
   const auto root = ament_index_cpp::get_package_share_directory("tasks");

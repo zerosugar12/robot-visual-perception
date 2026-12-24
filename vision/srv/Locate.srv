@@ -8,8 +8,7 @@ string surface
 string[] references
 string relation
 string selector
-string detector
-# Zero selects the detector default.
+# Zero selects the OWL-ViT default.
 float64 threshold
 ---
 bool success

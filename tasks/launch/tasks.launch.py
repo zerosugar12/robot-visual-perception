@@ -1,4 +1,4 @@
-from vision.detector import CONFIG, DEFAULTS
+from vision.detector import CONFIG
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
@@ -16,9 +16,7 @@ def include(package, name, **args):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false'),
-        DeclareLaunchArgument('yolo_weights', default_value=DEFAULTS['yolo_weights']),
         include('navigation', 'navigation.launch.py',
                 headless=LaunchConfiguration('headless')),
-        include('vision', 'vision.launch.py', image_size=str(CONFIG['search_image_size']),
-                yolo_weights=LaunchConfiguration('yolo_weights')),
+        include('vision', 'vision.launch.py', image_size=str(CONFIG['search_image_size'])),
     ])

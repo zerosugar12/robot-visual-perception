@@ -214,15 +214,6 @@ std::vector<Region> candidates(py::object rgb, py::buffer depth, const std::vect
   return regions;
 }
 
-bool overlaps_book(Box a, Box b) {
-  const auto area = [](Box box) { return double(box[2]-box[0]) * (box[3]-box[1]); };
-  double overlap = 1;
-  for (int i : {0,1})
-    overlap *= std::max(0, std::min(a[i+2],b[i+2]) - std::max(a[i],b[i]));
-  const auto total = area(a) + area(b) - overlap;
-  return total > 0 && overlap / total >= .5;
-}
-
 std::pair<double,double> rank_region(Box box, Point p, double score, const string &selector) {
   const double center = box[0] + box[2] / 2.;
   if (selector == "leftmost") return {center, 0};
@@ -267,7 +258,7 @@ bool verify_object(py::object ask, py::object crop, const string &query, bool fl
 
 class VisionPipeline {
  public:
-  py::object grounder, ask, book_grounder = py::none();
+  py::object grounder, ask;
 
   VisionPipeline(py::object detector, py::object verifier)
       : grounder(detector), ask(verifier) {}
@@ -351,56 +342,37 @@ class VisionPipeline {
     std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - start;
     std::cout << "Detection for " << query << ": " << boxes.size() << " proposals in "
               << elapsed.count() << " s" << std::endl;
-    if (query != "book") return boxes;
-    auto models = py::module_::import("vision.detector");
-    auto book = [](const auto &item) { return std::get<2>(item) == "book"; };
-    if (!py::isinstance(grounder, models.attr("YoloWorldGrounder")) ||
-        std::none_of(boxes.begin(), boxes.end(), book)) return boxes;
-    // Confirm YOLO book proposals against an independent OWL-ViT box.
-    if (book_grounder.is_none()) book_grounder = models.attr("Grounder")();
-    auto refs = detect(book_grounder, image, terms);
-    boxes.erase(std::remove_if(boxes.begin(), boxes.end(), [&](const auto &box) {
-      return std::none_of(refs.begin(), refs.end(), [&](const auto &ref) {
-        return book(ref) && overlaps_book(std::get<0>(box), std::get<0>(ref));
-      });
-    }), boxes.end());
     return boxes;
   }
 };
 
 class VisionRuntime {
  public:
-  VisionRuntime(const string &model, int edge, const string &weights)
-      : vlm_(py::module_::import("vision.vlm").attr("SmolVLM")(model, edge)),
-        weights_(py::module_::import("pathlib").attr("Path")(weights)) {}
+  VisionRuntime(const string &model, int edge)
+      : vlm_(py::module_::import("vision.vlm").attr("SmolVLM")(model, edge)) {}
 
   py::object ask_rgb(py::object image, const string &question) const {
     return vlm_.attr("ask_rgb")(image, question);
   }
 
-  std::shared_ptr<VisionPipeline> get_pipeline(const string &detector, double threshold) {
-    if (detector != "owlvit" && detector != "yolo-world")
-      throw py::value_error("Expected owlvit or yolo-world");
-    if (threshold == 0) threshold = models_.attr("CONFIG")[detector.c_str()]["threshold"].cast<double>();
-    if (!pipeline_ || detector != detector_ || threshold != threshold_) {
-      auto model = detector == "owlvit" ? models_.attr("Grounder")(threshold)
-                                        : models_.attr("YoloWorldGrounder")(threshold, weights_);
+  std::shared_ptr<VisionPipeline> get_pipeline(double threshold) {
+    if (threshold == 0) threshold = models_.attr("CONFIG")["owlvit"]["threshold"].cast<double>();
+    if (!pipeline_ || threshold != threshold_) {
+      auto model = models_.attr("Grounder")(threshold);
       pipeline_ = std::make_shared<VisionPipeline>(model, vlm_.attr("ask_rgb"));
-      detector_ = detector;
       threshold_ = threshold;
     }
     return pipeline_;
   }
 
-  double score(py::object image, const string &target, const string &detector, double threshold) {
-    return get_pipeline(detector, threshold)->score_image(image, target);
+  double score(py::object image, const string &target, double threshold) {
+    return get_pipeline(threshold)->score_image(image, target);
   }
 
   py::tuple locate(py::object image, py::buffer depth, const std::vector<double> &k,
                    const string &target, const string &surface, const Terms &references,
-                   const string &relation, const string &selector, const string &detector,
-                   double threshold) {
-    auto pipeline = get_pipeline(detector, threshold);
+                   const string &relation, const string &selector, double threshold) {
+    auto pipeline = get_pipeline(threshold);
     auto scene = ask_rgb(image, "What objects are visible on the " + surface +
                          "? Describe them from left to right.").cast<string>();
     return pipeline->locate(image, depth, k, target, references, relation, selector, scene);
@@ -408,8 +380,7 @@ class VisionRuntime {
 
  private:
   py::module_ models_ = py::module_::import("vision.detector");
-  py::object vlm_, weights_;
-  string detector_;
+  py::object vlm_;
   double threshold_ = 0;
   std::shared_ptr<VisionPipeline> pipeline_;
 };
@@ -455,13 +426,12 @@ PYBIND11_MODULE(pipeline, m) {
       .def_readonly("label", &Region::label);
   py::class_<VisionPipeline, std::shared_ptr<VisionPipeline>>(m, "VisionPipeline")
       .def(py::init<py::object,py::object>(), "grounder"_a, "ask"_a)
-      .def_readwrite("book_grounder", &VisionPipeline::book_grounder)
       .def("verify_crop", &VisionPipeline::verify_crop, "crop"_a, "query"_a, "flat"_a=false)
       .def("score_image", &VisionPipeline::score_image)
       .def("locate", &VisionPipeline::locate, "image"_a, "meters"_a, "k"_a, "target"_a,
            "references"_a=Terms{}, "relation"_a="", "selector"_a="nearest", "scene"_a="");
   py::class_<VisionRuntime>(m, "VisionRuntime")
-      .def(py::init<string,int,string>())
+      .def(py::init<string,int>())
       .def("ask_rgb", &VisionRuntime::ask_rgb)
       .def("get_pipeline", &VisionRuntime::get_pipeline)
       .def("score", &VisionRuntime::score)

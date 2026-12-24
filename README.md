@@ -1,8 +1,8 @@
 # Robot Visual Perception
 
-This project compares **OWL-ViT** and **YOLO-World** for open-vocabulary object search in a simulated apartment. **SmolVLM** verifies candidate objects. The robot uses RGB-D data to locate them on the map and Nav2 to move between viewpoints.
+Open-vocabulary object search in a simulated apartment using **OWL-ViT** for detection and **SmolVLM** for verification. The robot uses RGB-D data to locate objects on the map and Nav2 to move between viewpoints.
 
-On [12 simulated images](vision/reports/detector_eval/metode.md), OWL-ViT found 18 of 21 targets after verification. YOLO-World found 14. These results measure image detection only.
+On [12 simulated images](vision/reports/detector_eval/metode.md), OWL-ViT found 18 of 21 targets after verification.
 
 ## Setup
 
@@ -35,10 +35,10 @@ ros2 run tasks tasks_node --text "Find a can in the kitchen."
 ros2 run tasks tasks_node --text "Find a red can in the living room."
 ros2 run tasks tasks_node --text "Find the book in front of the tissue box in the study."
 ros2 run tasks tasks_node --text "Find the nearest bottle."
-ros2 run tasks tasks_node --detector yolo-world --text "Find a can in the kitchen."
+ros2 run tasks tasks_node --threshold 0.08 --text "Find a can in the kitchen."
 ```
 
-OWL-ViT is the default detector. Add `--plan-only` to preview a search without moving the robot.
+Use `--threshold` to override the default OWL-ViT proposal threshold in `(0, 1]`. Add `--plan-only` to preview a search without moving the robot.
 
 To ask about the current camera view, run `ros2 run vision vision_cli "What do you see?"`.
 

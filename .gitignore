@@ -4,12 +4,9 @@ install/
 log/
 .pytest_cache/
 
-# Local VQA virtualenv
-.venv-vqa/
+# Local Vision virtualenv
+.venv-vision/
 
 # Python caches
 __pycache__/
 *.py[cod]
-
-# Documentation
-README*

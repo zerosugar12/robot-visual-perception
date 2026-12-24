@@ -1,0 +1,24 @@
+{"model": "owlvit", "frame": "a_coffee table", "query": "soda can", "terms": ["soda can"], "first": true, "ms": 1821.6343789999883, "boxes": [[[307, 307, 333, 357], 0.21816924214363098, "soda can"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1737.0815249996667, "boxes": [[[202, 129, 244, 197], 0.16599829494953156, "soda can"]]}
+{"model": "owlvit", "frame": "a_desk", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1708.6855260004086, "boxes": []}
+{"model": "owlvit", "frame": "a_dining table", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1731.298530999993, "boxes": []}
+{"model": "owlvit", "frame": "b_armchairs", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1679.214332999436, "boxes": []}
+{"model": "owlvit", "frame": "b_cabinet", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1738.1397780000043, "boxes": []}
+{"model": "owlvit", "frame": "b_coffee table", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1709.0273779995186, "boxes": [[[312, 311, 340, 361], 0.29746994376182556, "soda can"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1685.1403089995074, "boxes": [[[308, 129, 344, 194], 0.14010079205036163, "soda can"]]}
+{"model": "owlvit", "frame": "b_counter", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1684.3060749997676, "boxes": [[[185, 125, 229, 196], 0.17624586820602417, "soda can"], [[317, 78, 356, 191], 0.09518112242221832, "soda can"]]}
+{"model": "owlvit", "frame": "b_desk", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1714.30773999964, "boxes": []}
+{"model": "owlvit", "frame": "b_dining table", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1683.1513749993974, "boxes": []}
+{"model": "owlvit", "frame": "b_shelves", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1679.7156269994957, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "soda can", "terms": ["soda can"], "first": true, "ms": 5108.132098000169, "boxes": [[[308, 307, 334, 359], 0.4091796875, "soda can"]]}
+{"model": "yolo-world", "frame": "a_counter", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1296.140264999849, "boxes": []}
+{"model": "yolo-world", "frame": "a_desk", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1283.1328900001608, "boxes": []}
+{"model": "yolo-world", "frame": "a_dining table", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1304.1893179997714, "boxes": []}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1262.4704670006395, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1244.2687559996557, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1278.155429000435, "boxes": [[[313, 309, 340, 362], 0.35400390625, "soda can"]]}
+{"model": "yolo-world", "frame": "b_counter left", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1419.4211680005537, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1282.0763870004157, "boxes": []}
+{"model": "yolo-world", "frame": "b_desk", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1268.0466439996962, "boxes": []}
+{"model": "yolo-world", "frame": "b_dining table", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1267.1488800006045, "boxes": []}
+{"model": "yolo-world", "frame": "b_shelves", "query": "soda can", "terms": ["soda can"], "first": false, "ms": 1274.9912569997832, "boxes": []}

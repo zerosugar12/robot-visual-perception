@@ -1,0 +1,25 @@
+# Paths are relative to this package's models/ directory.
+smolvlm:
+  repo: HuggingFaceTB/SmolVLM-256M-Instruct
+  path: smolvlm
+  image_size: 1024
+  max_new_tokens: 64
+owlvit:
+  repo: google/owlvit-base-patch32
+  path: owlvit
+  threshold: 0.06
+  nms_iou: 0.4
+yolo-world:
+  url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt
+  sha256: 9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792
+  path: yolo-world/yolov8s-worldv2.pt
+  threshold: 0.10
+  image_size: 640
+clip:
+  url: https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt
+  sha256: 40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af
+  path: clip/ViT-B-32.pt
+max_detections: 4
+image_topic: /camera/image
+# Smaller VLM input for robot search and dataset evaluation.
+search_image_size: 512

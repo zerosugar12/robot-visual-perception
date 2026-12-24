@@ -1,0 +1,192 @@
+{"model": "owlvit", "frame": "a_coffee table", "query": "can", "terms": ["can"], "first": true, "ms": 1272.393244000341, "boxes": [[[307, 307, 333, 357], 0.1452365517616272, "can"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "can", "terms": ["can"], "first": false, "ms": 620.5876599997282, "boxes": [[[202, 129, 244, 197], 0.20323272049427032, "can"]]}
+{"model": "owlvit", "frame": "a_desk", "query": "can", "terms": ["can"], "first": false, "ms": 604.3358530005207, "boxes": []}
+{"model": "owlvit", "frame": "a_dining table", "query": "can", "terms": ["can"], "first": false, "ms": 626.9274389997008, "boxes": []}
+{"model": "owlvit", "frame": "b_armchairs", "query": "can", "terms": ["can"], "first": false, "ms": 598.6835860003339, "boxes": []}
+{"model": "owlvit", "frame": "b_cabinet", "query": "can", "terms": ["can"], "first": false, "ms": 599.7084460004771, "boxes": [[[84, 165, 473, 480], 0.1041124016046524, "can"]]}
+{"model": "owlvit", "frame": "b_coffee table", "query": "can", "terms": ["can"], "first": false, "ms": 599.0137839999079, "boxes": [[[312, 311, 340, 361], 0.14438998699188232, "can"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "can", "terms": ["can"], "first": false, "ms": 599.6871729994382, "boxes": [[[308, 129, 344, 194], 0.17795367538928986, "can"]]}
+{"model": "owlvit", "frame": "b_counter", "query": "can", "terms": ["can"], "first": false, "ms": 620.2085209997676, "boxes": [[[185, 125, 229, 196], 0.18053968250751495, "can"], [[317, 78, 356, 191], 0.08961381763219833, "can"]]}
+{"model": "owlvit", "frame": "b_desk", "query": "can", "terms": ["can"], "first": false, "ms": 599.9659050003174, "boxes": []}
+{"model": "owlvit", "frame": "b_dining table", "query": "can", "terms": ["can"], "first": false, "ms": 622.9698990000543, "boxes": []}
+{"model": "owlvit", "frame": "b_shelves", "query": "can", "terms": ["can"], "first": false, "ms": 619.6154939998451, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "bottle", "terms": ["bottle"], "first": true, "ms": 603.6412220000784, "boxes": [[[307, 307, 333, 357], 0.11338309943675995, "bottle"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 602.2083339994424, "boxes": [[[338, 75, 381, 193], 0.6021785736083984, "bottle"], [[202, 129, 244, 197], 0.20323272049427032, "bottle"]]}
+{"model": "owlvit", "frame": "a_desk", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 603.7809480003489, "boxes": []}
+{"model": "owlvit", "frame": "a_dining table", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 602.1755400006441, "boxes": [[[10, 126, 37, 168], 0.35309353470802307, "bottle"]]}
+{"model": "owlvit", "frame": "b_armchairs", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 604.678783000054, "boxes": []}
+{"model": "owlvit", "frame": "b_cabinet", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 623.850561000836, "boxes": []}
+{"model": "owlvit", "frame": "b_coffee table", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 601.743577999514, "boxes": [[[312, 311, 340, 361], 0.0979066863656044, "bottle"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 601.1269810005615, "boxes": [[[391, 84, 428, 186], 0.5267079472541809, "bottle"], [[308, 129, 344, 194], 0.16735471785068512, "bottle"]]}
+{"model": "owlvit", "frame": "b_counter", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 618.7960369998109, "boxes": [[[317, 78, 356, 191], 0.553595781326294, "bottle"], [[185, 125, 229, 196], 0.20963142812252045, "bottle"]]}
+{"model": "owlvit", "frame": "b_desk", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 602.5754700003745, "boxes": []}
+{"model": "owlvit", "frame": "b_dining table", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 603.3565749994523, "boxes": [[[74, 126, 94, 164], 0.31573596596717834, "bottle"], [[41, 142, 60, 165], 0.1141708493232727, "bottle"]]}
+{"model": "owlvit", "frame": "b_shelves", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 622.5146160004442, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "apple", "terms": ["apple"], "first": true, "ms": 606.2129669999194, "boxes": []}
+{"model": "owlvit", "frame": "a_counter", "query": "apple", "terms": ["apple"], "first": false, "ms": 605.9723270000177, "boxes": []}
+{"model": "owlvit", "frame": "a_desk", "query": "apple", "terms": ["apple"], "first": false, "ms": 623.3906809993641, "boxes": []}
+{"model": "owlvit", "frame": "a_dining table", "query": "apple", "terms": ["apple"], "first": false, "ms": 623.3080530000734, "boxes": [[[243, 194, 294, 251], 0.35835304856300354, "apple"], [[425, 202, 446, 237], 0.11027936637401581, "apple"]]}
+{"model": "owlvit", "frame": "b_armchairs", "query": "apple", "terms": ["apple"], "first": false, "ms": 604.7339050001028, "boxes": []}
+{"model": "owlvit", "frame": "b_cabinet", "query": "apple", "terms": ["apple"], "first": false, "ms": 603.7709390002419, "boxes": []}
+{"model": "owlvit", "frame": "b_coffee table", "query": "apple", "terms": ["apple"], "first": false, "ms": 604.8626109995894, "boxes": []}
+{"model": "owlvit", "frame": "b_counter left", "query": "apple", "terms": ["apple"], "first": false, "ms": 604.3236290006462, "boxes": []}
+{"model": "owlvit", "frame": "b_counter", "query": "apple", "terms": ["apple"], "first": false, "ms": 604.3831599999976, "boxes": []}
+{"model": "owlvit", "frame": "b_desk", "query": "apple", "terms": ["apple"], "first": false, "ms": 622.2902380004598, "boxes": []}
+{"model": "owlvit", "frame": "b_dining table", "query": "apple", "terms": ["apple"], "first": false, "ms": 607.0518340002309, "boxes": [[[254, 188, 304, 244], 0.3413628935813904, "apple"], [[442, 194, 470, 236], 0.06325051933526993, "apple"]]}
+{"model": "owlvit", "frame": "b_shelves", "query": "apple", "terms": ["apple"], "first": false, "ms": 624.6533550001914, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "mug", "terms": ["mug"], "first": true, "ms": 605.6085050004185, "boxes": [[[307, 307, 333, 357], 0.10781263560056686, "mug"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "mug", "terms": ["mug"], "first": false, "ms": 623.7789120004891, "boxes": [[[202, 129, 244, 197], 0.12797921895980835, "mug"]]}
+{"model": "owlvit", "frame": "a_desk", "query": "mug", "terms": ["mug"], "first": false, "ms": 605.3236070001731, "boxes": []}
+{"model": "owlvit", "frame": "a_dining table", "query": "mug", "terms": ["mug"], "first": false, "ms": 605.5195709996042, "boxes": [[[381, 188, 451, 251], 0.5596209764480591, "mug"], [[243, 194, 294, 251], 0.07030384987592697, "mug"]]}
+{"model": "owlvit", "frame": "b_armchairs", "query": "mug", "terms": ["mug"], "first": false, "ms": 624.9693490008212, "boxes": []}
+{"model": "owlvit", "frame": "b_cabinet", "query": "mug", "terms": ["mug"], "first": false, "ms": 607.9351309999765, "boxes": [[[84, 165, 473, 480], 0.22661244869232178, "mug"]]}
+{"model": "owlvit", "frame": "b_coffee table", "query": "mug", "terms": ["mug"], "first": false, "ms": 624.4727600005717, "boxes": [[[312, 311, 340, 361], 0.1108555868268013, "mug"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "mug", "terms": ["mug"], "first": false, "ms": 672.4327410001933, "boxes": [[[308, 129, 344, 194], 0.11879339814186096, "mug"]]}
+{"model": "owlvit", "frame": "b_counter", "query": "mug", "terms": ["mug"], "first": false, "ms": 640.9940180001286, "boxes": [[[185, 125, 229, 196], 0.11838508397340775, "mug"]]}
+{"model": "owlvit", "frame": "b_desk", "query": "mug", "terms": ["mug"], "first": false, "ms": 724.2053459995077, "boxes": []}
+{"model": "owlvit", "frame": "b_dining table", "query": "mug", "terms": ["mug"], "first": false, "ms": 664.1188210005566, "boxes": [[[396, 183, 467, 250], 0.449634313583374, "mug"], [[41, 142, 60, 165], 0.07107366621494293, "mug"], [[254, 188, 304, 244], 0.06903792917728424, "mug"]]}
+{"model": "owlvit", "frame": "b_shelves", "query": "mug", "terms": ["mug"], "first": false, "ms": 697.2716529999161, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "remote control", "terms": ["remote control"], "first": true, "ms": 654.7870719996354, "boxes": [[[365, 327, 418, 379], 0.405213326215744, "remote control"], [[369, 330, 401, 355], 0.08225394785404205, "remote control"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 700.171632999627, "boxes": []}
+{"model": "owlvit", "frame": "a_desk", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 645.5299320004997, "boxes": []}
+{"model": "owlvit", "frame": "a_dining table", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 648.8464209996891, "boxes": []}
+{"model": "owlvit", "frame": "b_armchairs", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 643.2614240002295, "boxes": []}
+{"model": "owlvit", "frame": "b_cabinet", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 654.9917270003789, "boxes": []}
+{"model": "owlvit", "frame": "b_coffee table", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 685.6616479999502, "boxes": [[[376, 334, 426, 387], 0.3990502655506134, "remote control"], [[381, 339, 411, 364], 0.06030764430761337, "remote control"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 646.7852799996763, "boxes": []}
+{"model": "owlvit", "frame": "b_counter", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 685.5550810005298, "boxes": []}
+{"model": "owlvit", "frame": "b_desk", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 646.948077000161, "boxes": []}
+{"model": "owlvit", "frame": "b_dining table", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 684.2566570003328, "boxes": []}
+{"model": "owlvit", "frame": "b_shelves", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 645.1263970002401, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "book", "terms": ["book"], "first": true, "ms": 679.8498739999559, "boxes": []}
+{"model": "owlvit", "frame": "a_counter", "query": "book", "terms": ["book"], "first": false, "ms": 648.586272999637, "boxes": []}
+{"model": "owlvit", "frame": "a_desk", "query": "book", "terms": ["book"], "first": false, "ms": 646.2945939993006, "boxes": [[[199, 206, 290, 247], 0.0979066863656044, "book"]]}
+{"model": "owlvit", "frame": "a_dining table", "query": "book", "terms": ["book"], "first": false, "ms": 683.0739219994939, "boxes": []}
+{"model": "owlvit", "frame": "b_armchairs", "query": "book", "terms": ["book"], "first": false, "ms": 648.8510829994993, "boxes": [[[147, 0, 633, 365], 0.27884554862976074, "book"]]}
+{"model": "owlvit", "frame": "b_cabinet", "query": "book", "terms": ["book"], "first": false, "ms": 636.8688829998064, "boxes": [[[84, 165, 473, 480], 0.07017629593610764, "book"]]}
+{"model": "owlvit", "frame": "b_coffee table", "query": "book", "terms": ["book"], "first": false, "ms": 673.2295090005209, "boxes": []}
+{"model": "owlvit", "frame": "b_counter left", "query": "book", "terms": ["book"], "first": false, "ms": 644.8142919998645, "boxes": []}
+{"model": "owlvit", "frame": "b_counter", "query": "book", "terms": ["book"], "first": false, "ms": 648.8383309997516, "boxes": []}
+{"model": "owlvit", "frame": "b_desk", "query": "book", "terms": ["book"], "first": false, "ms": 683.481187000325, "boxes": [[[163, 207, 259, 247], 0.08803311735391617, "book"]]}
+{"model": "owlvit", "frame": "b_dining table", "query": "book", "terms": ["book"], "first": false, "ms": 645.084964000489, "boxes": []}
+{"model": "owlvit", "frame": "b_shelves", "query": "book", "terms": ["book"], "first": false, "ms": 678.6975969998821, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "tissue box", "terms": ["tissue box"], "first": true, "ms": 651.7352720002236, "boxes": [[[536, 288, 639, 470], 0.0991208627820015, "tissue box"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 671.6151709997575, "boxes": [[[139, 170, 480, 351], 0.1489114761352539, "tissue box"], [[46, 0, 424, 355], 0.06325051933526993, "tissue box"]]}
+{"model": "owlvit", "frame": "a_desk", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 693.305395000607, "boxes": [[[349, 183, 423, 230], 0.30125924944877625, "tissue box"], [[199, 206, 290, 247], 0.2333567589521408, "tissue box"], [[113, 193, 497, 350], 0.11182181537151337, "tissue box"]]}
+{"model": "owlvit", "frame": "a_dining table", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 644.4209979999869, "boxes": [[[0, 167, 98, 338], 0.16066069900989532, "tissue box"], [[381, 188, 451, 251], 0.10989668220281601, "tissue box"]]}
+{"model": "owlvit", "frame": "b_armchairs", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 683.2025089997842, "boxes": [[[147, 0, 633, 365], 0.4410710334777832, "tissue box"]]}
+{"model": "owlvit", "frame": "b_cabinet", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 718.2640179998998, "boxes": [[[84, 165, 473, 480], 0.3508661091327667, "tissue box"]]}
+{"model": "owlvit", "frame": "b_coffee table", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 656.3658389995908, "boxes": [[[339, 192, 457, 327], 0.11318691074848175, "tissue box"], [[222, 49, 604, 294], 0.10521054267883301, "tissue box"], [[199, 229, 304, 325], 0.08540366590023041, "tissue box"], [[551, 296, 638, 475], 0.06418264657258987, "tissue box"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 654.9598509991483, "boxes": [[[202, 169, 506, 353], 0.10970578342676163, "tissue box"], [[308, 129, 344, 194], 0.08093670755624771, "tissue box"]]}
+{"model": "owlvit", "frame": "b_counter", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 695.759979000286, "boxes": [[[129, 171, 448, 351], 0.14645308256149292, "tissue box"], [[0, 0, 378, 358], 0.06804041564464569, "tissue box"]]}
+{"model": "owlvit", "frame": "b_desk", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 654.5788720004566, "boxes": [[[314, 183, 381, 226], 0.32071492075920105, "tissue box"], [[163, 207, 259, 247], 0.17766813933849335, "tissue box"], [[83, 192, 450, 352], 0.10230471193790436, "tissue box"]]}
+{"model": "owlvit", "frame": "b_dining table", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 688.1354560000545, "boxes": [[[396, 183, 467, 250], 0.17231108248233795, "tissue box"], [[0, 158, 144, 340], 0.16545821726322174, "tissue box"]]}
+{"model": "owlvit", "frame": "b_shelves", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 662.111764000656, "boxes": []}
+{"model": "owlvit", "frame": "a_coffee table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": true, "ms": 705.0128430000768, "boxes": [[[307, 307, 333, 357], 0.21816924214363098, "soda can"]]}
+{"model": "owlvit", "frame": "a_counter", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 704.6241810003266, "boxes": [[[338, 75, 381, 193], 0.6021785736083984, "bottle"], [[202, 129, 244, 197], 0.20323272049427032, "can"]]}
+{"model": "owlvit", "frame": "a_desk", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 657.1227200001886, "boxes": [[[199, 206, 290, 247], 0.0979066863656044, "book"]]}
+{"model": "owlvit", "frame": "a_dining table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 691.6755620004551, "boxes": [[[10, 126, 37, 168], 0.35309353470802307, "bottle"]]}
+{"model": "owlvit", "frame": "b_armchairs", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 672.1056799997314, "boxes": [[[147, 0, 633, 365], 0.27884554862976074, "book"]]}
+{"model": "owlvit", "frame": "b_cabinet", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 783.2570190003025, "boxes": [[[84, 165, 473, 480], 0.1041124016046524, "can"]]}
+{"model": "owlvit", "frame": "b_coffee table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 663.7244490002558, "boxes": [[[312, 311, 340, 361], 0.29746994376182556, "soda can"]]}
+{"model": "owlvit", "frame": "b_counter left", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 707.2647499999221, "boxes": [[[391, 84, 428, 186], 0.5267079472541809, "bottle"], [[308, 129, 344, 194], 0.17795367538928986, "can"]]}
+{"model": "owlvit", "frame": "b_counter", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 646.3579399996888, "boxes": [[[317, 78, 356, 191], 0.553595781326294, "bottle"], [[185, 125, 229, 196], 0.20963142812252045, "bottle"]]}
+{"model": "owlvit", "frame": "b_desk", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 685.099920000539, "boxes": [[[163, 207, 259, 247], 0.08803311735391617, "book"]]}
+{"model": "owlvit", "frame": "b_dining table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 692.1269840004243, "boxes": [[[74, 126, 94, 164], 0.3143661916255951, "bottle"], [[41, 142, 60, 165], 0.1141708493232727, "bottle"]]}
+{"model": "owlvit", "frame": "b_shelves", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 693.5203120001461, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "can", "terms": ["can"], "first": true, "ms": 4776.083610000569, "boxes": []}
+{"model": "yolo-world", "frame": "a_counter", "query": "can", "terms": ["can"], "first": false, "ms": 235.28122500010795, "boxes": []}
+{"model": "yolo-world", "frame": "a_desk", "query": "can", "terms": ["can"], "first": false, "ms": 229.13788799996837, "boxes": []}
+{"model": "yolo-world", "frame": "a_dining table", "query": "can", "terms": ["can"], "first": false, "ms": 232.7368120004394, "boxes": []}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "can", "terms": ["can"], "first": false, "ms": 226.0445850006363, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "can", "terms": ["can"], "first": false, "ms": 250.43707199984055, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "can", "terms": ["can"], "first": false, "ms": 224.03654900062975, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter left", "query": "can", "terms": ["can"], "first": false, "ms": 223.1589029997849, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter", "query": "can", "terms": ["can"], "first": false, "ms": 221.1695089999921, "boxes": []}
+{"model": "yolo-world", "frame": "b_desk", "query": "can", "terms": ["can"], "first": false, "ms": 227.01862899975822, "boxes": []}
+{"model": "yolo-world", "frame": "b_dining table", "query": "can", "terms": ["can"], "first": false, "ms": 228.6243900007321, "boxes": []}
+{"model": "yolo-world", "frame": "b_shelves", "query": "can", "terms": ["can"], "first": false, "ms": 232.4505610004053, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "bottle", "terms": ["bottle"], "first": true, "ms": 3896.6229530005876, "boxes": [[[308, 307, 333, 359], 0.390380859375, "bottle"]]}
+{"model": "yolo-world", "frame": "a_counter", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 254.75314899995283, "boxes": [[[340, 74, 378, 194], 0.81396484375, "bottle"]]}
+{"model": "yolo-world", "frame": "a_desk", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 251.33596999967267, "boxes": []}
+{"model": "yolo-world", "frame": "a_dining table", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 244.34961099996144, "boxes": [[[12, 128, 34, 168], 0.59814453125, "bottle"]]}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 426.271063999593, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 228.7394469994979, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 228.17172899976867, "boxes": [[[312, 308, 340, 362], 0.355712890625, "bottle"]]}
+{"model": "yolo-world", "frame": "b_counter left", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 229.4444859999203, "boxes": [[[392, 86, 426, 187], 0.732421875, "bottle"]]}
+{"model": "yolo-world", "frame": "b_counter", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 226.65685599986318, "boxes": [[[318, 79, 354, 192], 0.8291015625, "bottle"]]}
+{"model": "yolo-world", "frame": "b_desk", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 229.0320709998923, "boxes": []}
+{"model": "yolo-world", "frame": "b_dining table", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 242.09799300024315, "boxes": [[[75, 125, 94, 164], 0.52734375, "bottle"]]}
+{"model": "yolo-world", "frame": "b_shelves", "query": "bottle", "terms": ["bottle"], "first": false, "ms": 234.86176000005798, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "apple", "terms": ["apple"], "first": true, "ms": 3827.365586000269, "boxes": []}
+{"model": "yolo-world", "frame": "a_counter", "query": "apple", "terms": ["apple"], "first": false, "ms": 239.37191099958, "boxes": []}
+{"model": "yolo-world", "frame": "a_desk", "query": "apple", "terms": ["apple"], "first": false, "ms": 249.95460799982538, "boxes": []}
+{"model": "yolo-world", "frame": "a_dining table", "query": "apple", "terms": ["apple"], "first": false, "ms": 247.75966699962737, "boxes": [[[244, 194, 293, 252], 0.1375732421875, "apple"]]}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "apple", "terms": ["apple"], "first": false, "ms": 239.58337000021857, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "apple", "terms": ["apple"], "first": false, "ms": 232.49704399950133, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "apple", "terms": ["apple"], "first": false, "ms": 226.65960599988466, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter left", "query": "apple", "terms": ["apple"], "first": false, "ms": 224.44396699938807, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter", "query": "apple", "terms": ["apple"], "first": false, "ms": 227.14316400015377, "boxes": []}
+{"model": "yolo-world", "frame": "b_desk", "query": "apple", "terms": ["apple"], "first": false, "ms": 225.37751499930891, "boxes": []}
+{"model": "yolo-world", "frame": "b_dining table", "query": "apple", "terms": ["apple"], "first": false, "ms": 223.91174799940927, "boxes": [[[256, 188, 303, 246], 0.1268310546875, "apple"]]}
+{"model": "yolo-world", "frame": "b_shelves", "query": "apple", "terms": ["apple"], "first": false, "ms": 238.89353699996718, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "mug", "terms": ["mug"], "first": true, "ms": 3800.2355580001677, "boxes": [[[308, 307, 334, 359], 0.1143798828125, "mug"]]}
+{"model": "yolo-world", "frame": "a_counter", "query": "mug", "terms": ["mug"], "first": false, "ms": 231.61069900015718, "boxes": []}
+{"model": "yolo-world", "frame": "a_desk", "query": "mug", "terms": ["mug"], "first": false, "ms": 249.06607499997335, "boxes": []}
+{"model": "yolo-world", "frame": "a_dining table", "query": "mug", "terms": ["mug"], "first": false, "ms": 227.85214600025938, "boxes": [[[382, 188, 448, 251], 0.96142578125, "mug"]]}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "mug", "terms": ["mug"], "first": false, "ms": 235.71694899965223, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "mug", "terms": ["mug"], "first": false, "ms": 231.8192500006262, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "mug", "terms": ["mug"], "first": false, "ms": 232.06848799964064, "boxes": [[[313, 309, 340, 363], 0.1744384765625, "mug"]]}
+{"model": "yolo-world", "frame": "b_counter left", "query": "mug", "terms": ["mug"], "first": false, "ms": 252.5272289994973, "boxes": [[[308, 131, 342, 196], 0.1104736328125, "mug"]]}
+{"model": "yolo-world", "frame": "b_counter", "query": "mug", "terms": ["mug"], "first": false, "ms": 220.78488599981938, "boxes": []}
+{"model": "yolo-world", "frame": "b_desk", "query": "mug", "terms": ["mug"], "first": false, "ms": 225.20321699994383, "boxes": []}
+{"model": "yolo-world", "frame": "b_dining table", "query": "mug", "terms": ["mug"], "first": false, "ms": 234.19200500029547, "boxes": [[[396, 185, 467, 250], 0.81982421875, "mug"]]}
+{"model": "yolo-world", "frame": "b_shelves", "query": "mug", "terms": ["mug"], "first": false, "ms": 239.136346000123, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "remote control", "terms": ["remote control"], "first": true, "ms": 5349.483801000133, "boxes": [[[368, 330, 418, 380], 0.78125, "remote control"]]}
+{"model": "yolo-world", "frame": "a_counter", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 305.39834499995777, "boxes": []}
+{"model": "yolo-world", "frame": "a_desk", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 288.4623070003727, "boxes": []}
+{"model": "yolo-world", "frame": "a_dining table", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 302.0499819995166, "boxes": []}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 269.3532840003172, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 255.79103800009761, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 466.4218770003572, "boxes": [[[376, 335, 426, 387], 0.8642578125, "remote control"]]}
+{"model": "yolo-world", "frame": "b_counter left", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 282.57271999973455, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 255.56502399922465, "boxes": [[[186, 129, 229, 198], 0.248046875, "remote control"]]}
+{"model": "yolo-world", "frame": "b_desk", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 255.97521800045797, "boxes": []}
+{"model": "yolo-world", "frame": "b_dining table", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 263.9791960000366, "boxes": []}
+{"model": "yolo-world", "frame": "b_shelves", "query": "remote control", "terms": ["remote control"], "first": false, "ms": 260.1832070004093, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "book", "terms": ["book"], "first": true, "ms": 4557.136523000736, "boxes": []}
+{"model": "yolo-world", "frame": "a_counter", "query": "book", "terms": ["book"], "first": false, "ms": 236.9836560001204, "boxes": [[[138, 177, 486, 348], 0.338134765625, "book"]]}
+{"model": "yolo-world", "frame": "a_desk", "query": "book", "terms": ["book"], "first": false, "ms": 228.51962200002163, "boxes": [[[199, 206, 292, 247], 0.1571044921875, "book"]]}
+{"model": "yolo-world", "frame": "a_dining table", "query": "book", "terms": ["book"], "first": false, "ms": 225.87782299979153, "boxes": []}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "book", "terms": ["book"], "first": false, "ms": 227.5969089996579, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "book", "terms": ["book"], "first": false, "ms": 231.3193219997629, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "book", "terms": ["book"], "first": false, "ms": 239.9108370000249, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter left", "query": "book", "terms": ["book"], "first": false, "ms": 232.06021199985116, "boxes": []}
+{"model": "yolo-world", "frame": "b_counter", "query": "book", "terms": ["book"], "first": false, "ms": 227.39932000058616, "boxes": [[[130, 176, 450, 348], 0.25244140625, "book"]]}
+{"model": "yolo-world", "frame": "b_desk", "query": "book", "terms": ["book"], "first": false, "ms": 226.11648600013723, "boxes": [[[165, 208, 261, 247], 0.262939453125, "book"]]}
+{"model": "yolo-world", "frame": "b_dining table", "query": "book", "terms": ["book"], "first": false, "ms": 222.91055699952267, "boxes": []}
+{"model": "yolo-world", "frame": "b_shelves", "query": "book", "terms": ["book"], "first": false, "ms": 224.30467899994255, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "tissue box", "terms": ["tissue box"], "first": true, "ms": 3684.6452959998715, "boxes": [[[532, 293, 640, 480], 0.162353515625, "tissue box"]]}
+{"model": "yolo-world", "frame": "a_counter", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 231.48616999969818, "boxes": []}
+{"model": "yolo-world", "frame": "a_desk", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 223.39893499975005, "boxes": [[[352, 160, 422, 230], 0.951171875, "tissue box"], [[352, 184, 422, 229], 0.42626953125, "tissue box"], [[200, 207, 289, 246], 0.1175537109375, "tissue box"]]}
+{"model": "yolo-world", "frame": "a_dining table", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 225.71268800038524, "boxes": [[[0, 165, 92, 343], 0.1175537109375, "tissue box"]]}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 232.92061899974215, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 231.19976399993902, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 225.31167099987215, "boxes": [[[557, 303, 640, 480], 0.2049560546875, "tissue box"]]}
+{"model": "yolo-world", "frame": "b_counter left", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 221.52179600016098, "boxes": [[[200, 175, 506, 345], 0.25244140625, "tissue box"]]}
+{"model": "yolo-world", "frame": "b_counter", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 222.50527599953784, "boxes": []}
+{"model": "yolo-world", "frame": "b_desk", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 235.69715099984023, "boxes": [[[316, 160, 380, 226], 0.9638671875, "tissue box"], [[316, 184, 380, 226], 0.63330078125, "tissue box"]]}
+{"model": "yolo-world", "frame": "b_dining table", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 224.84297099981632, "boxes": []}
+{"model": "yolo-world", "frame": "b_shelves", "query": "tissue box", "terms": ["tissue box"], "first": false, "ms": 228.1201650002913, "boxes": []}
+{"model": "yolo-world", "frame": "a_coffee table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": true, "ms": 3605.9773830002086, "boxes": [[[308, 307, 333, 359], 0.4609375, "bottle"]]}
+{"model": "yolo-world", "frame": "a_counter", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 230.3085359999386, "boxes": [[[340, 74, 379, 194], 0.85205078125, "bottle"], [[138, 177, 484, 348], 0.1937255859375, "book"]]}
+{"model": "yolo-world", "frame": "a_desk", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 387.3483449997366, "boxes": [[[200, 206, 290, 246], 0.2239990234375, "book"]]}
+{"model": "yolo-world", "frame": "a_dining table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 221.1959599999318, "boxes": [[[12, 128, 34, 168], 0.62451171875, "bottle"]]}
+{"model": "yolo-world", "frame": "b_armchairs", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 222.92010199998913, "boxes": []}
+{"model": "yolo-world", "frame": "b_cabinet", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 223.24742399996467, "boxes": []}
+{"model": "yolo-world", "frame": "b_coffee table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 227.0500249996985, "boxes": [[[312, 309, 340, 362], 0.420654296875, "soda can"]]}
+{"model": "yolo-world", "frame": "b_counter left", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 221.17188699940016, "boxes": [[[392, 85, 426, 187], 0.76611328125, "bottle"], [[308, 131, 342, 195], 0.11199951171875, "book"]]}
+{"model": "yolo-world", "frame": "b_counter", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 224.57234100056667, "boxes": [[[318, 79, 354, 192], 0.845703125, "bottle"], [[130, 176, 450, 347], 0.11798095703125, "book"]]}
+{"model": "yolo-world", "frame": "b_desk", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 235.02927200024715, "boxes": [[[165, 208, 261, 247], 0.329345703125, "book"]]}
+{"model": "yolo-world", "frame": "b_dining table", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 227.18640500079346, "boxes": [[[75, 125, 94, 164], 0.55810546875, "bottle"], [[256, 188, 304, 245], 0.1143798828125, "bottle"]]}
+{"model": "yolo-world", "frame": "b_shelves", "query": "book+context", "terms": ["book", "can", "soda can", "bottle"], "first": false, "ms": 218.50061999975878, "boxes": []}

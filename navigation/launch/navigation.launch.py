@@ -8,9 +8,14 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.conditions import UnlessCondition
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    SetEnvironmentVariable,
+    TimerAction,
+)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
@@ -51,6 +56,9 @@ def generate_launch_description():
     )
 
     ld = LaunchDescription()
+    ld.add_action(SetEnvironmentVariable(
+        'RMW_IMPLEMENTATION',
+        EnvironmentVariable('RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')))
     ld.add_action(DeclareLaunchArgument('headless', default_value='false'))
     ld.add_action(gazebo)
     ld.add_action(delayed_nav2)

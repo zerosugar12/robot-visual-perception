@@ -20,6 +20,7 @@
   <depend>tf2_geometry_msgs</depend>
   <depend>tf2_ros</depend>
   <depend>yaml-cpp</depend>
+  <exec_depend>rmw_cyclonedds_cpp</exec_depend>
   <exec_depend>navigation</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <export><build_type>ament_cmake</build_type></export>

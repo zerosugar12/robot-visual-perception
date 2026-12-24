@@ -6,7 +6,9 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, IfElseSubstitution, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import (
+    Command, EnvironmentVariable, IfElseSubstitution, LaunchConfiguration, PathJoinSubstitution,
+)
 
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -97,6 +99,9 @@ def generate_launch_description():
             name='__EGL_VENDOR_LIBRARY_FILENAMES', value=nvidia_egl))
 
     return LaunchDescription([
+        SetEnvironmentVariable(
+            'RMW_IMPLEMENTATION',
+            EnvironmentVariable('RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')),
         DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('rviz', default_value='true',
                               description='Launch debug odom RViz (set false when included from navigation.launch)'),

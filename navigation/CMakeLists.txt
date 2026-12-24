@@ -12,4 +12,6 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
+ament_environment_hooks("env_hooks/cyclonedds.sh")
+
 ament_package()

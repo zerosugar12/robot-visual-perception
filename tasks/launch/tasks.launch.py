@@ -1,9 +1,9 @@
 from vision.detector import CONFIG
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
 
@@ -15,6 +15,9 @@ def include(package, name, **args):
 
 def generate_launch_description():
     return LaunchDescription([
+        SetEnvironmentVariable(
+            'RMW_IMPLEMENTATION',
+            EnvironmentVariable('RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')),
         DeclareLaunchArgument('headless', default_value='false'),
         include('navigation', 'navigation.launch.py',
                 headless=LaunchConfiguration('headless')),

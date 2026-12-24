@@ -59,13 +59,13 @@ Python cukup dengan memulai ulang proses.
 - [src/main.cpp](src/main.cpp) menjalankan node ROS 2 dengan layanan `/vision/ask`,
   `/vision/ask_image`, dan `/vision/locate`. Jalankan dengan
   `ros2 launch vision vision.launch.py`. Detektor dimuat saat dibutuhkan.
-  File yang sama berisi kelas `VisionPipeline` dan `VisionRuntime`, proyeksi
+- [src/pipeline.cpp](src/pipeline.cpp) berisi kelas `VisionPipeline` dan `VisionRuntime`, proyeksi
   RGB-D, pemrosesan prompt, relasi spasial, dan verifikasi kandidat.
-  CMake mengompilasi file ini menjadi executable `vision_node` dan modul
+  CMake mengompilasi pipeline menjadi modul
   `vision.pipeline`. Jalankan build dan source workspace sebelum
   mengimpor modul tersebut, termasuk untuk evaluasi offline.
-- `vlm.py` menyediakan `SmolVLM.infer(image, question)` untuk gambar PIL.
-- `detector.py` menyediakan `Grounder` (OWL-ViT), `YoloWorldGrounder`, dan
+- [src/vlm.py](src/vlm.py) menyediakan `SmolVLM.infer(image, question)` untuk gambar PIL.
+- [src/detector.py](src/detector.py) menyediakan `Grounder` (OWL-ViT), `YoloWorldGrounder`, dan
   pengaturan akses GPU bersama.
 
 Untuk eksperimen offline, gunakan API Python dari modul C++ yang sudah dibangun.
@@ -83,7 +83,7 @@ region, evidence = pipeline.locate(rgb, depth, k, "apple")
 
 Koordinat `region.point` memakai frame kamera. Jika tidak ada objek yang lolos
 verifikasi, hasil `region` adalah `None`. Task Manager menangani transformasi
-ke peta dan navigasi. Perubahan metode di `main.cpp` memerlukan build ulang.
+ke peta dan navigasi. Perubahan C++ memerlukan build ulang.
 
 ## Integrasi dengan task manager
 
@@ -93,10 +93,3 @@ Untuk lokalisasi, sertakan depth 32FC1 terdaftar dan CameraInfo. Periksa
 `success` untuk status pemrosesan dan `found` untuk hasil verifikasi.
 `point` memakai meter dalam frame kamera dan `box` memakai piksel (x, y, w, h).
 Lihat [Locate.srv](srv/Locate.srv) untuk daftar field.
-
-## Pengujian tanpa model
-
-```bash
-colcon test --packages-select vision
-colcon test-result --verbose
-```

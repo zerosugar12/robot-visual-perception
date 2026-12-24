@@ -1,0 +1,12 @@
+{
+  "configurations": [
+    {
+      "name": "ROS 2",
+      "compileCommands": [
+        "${workspaceFolder}/build/vision/compile_commands.json",
+        "${workspaceFolder}/build/tasks/compile_commands.json"
+      ]
+    }
+  ],
+  "version": 4
+}

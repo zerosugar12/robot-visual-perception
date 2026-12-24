@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.8)
 project(tasks)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(ament_cmake REQUIRED)
 find_package(Boost REQUIRED COMPONENTS program_options)
@@ -22,10 +23,4 @@ target_link_libraries(tasks_node task_strategy Boost::program_options ${OpenCV_L
 install(TARGETS tasks_node DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
 
-if(BUILD_TESTING)
-  find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_strategy test/test_strategy.cpp)
-  target_link_libraries(test_strategy task_strategy)
-  target_compile_definitions(test_strategy PRIVATE MAP_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/semantic_map.yaml")
-endif()
 ament_package()

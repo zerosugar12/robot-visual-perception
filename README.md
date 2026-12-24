@@ -1,12 +1,12 @@
 # Robot Visual Perception
 
-Riset ini membandingkan **OWL-ViT** dan **YOLO-World** untuk mencari objek berdasarkan perintah bahasa Inggris di apartemen simulasi Gazebo. Kedua detektor *open-vocabulary* mengusulkan kandidat objek. **SmolVLM** memverifikasi kandidat, lalu robot menggunakan kamera RGB-D untuk menentukan posisi objek di peta.
+This project compares **OWL-ViT** and **YOLO-World** for open-vocabulary object search in a simulated apartment. **SmolVLM** verifies candidate objects. The robot uses RGB-D data to locate them on the map and Nav2 to move between viewpoints.
 
-Pada [evaluasi 12 gambar simulasi](vision/reports/detector_eval/metode.md), OWL-ViT menemukan 18 dari 21 target setelah verifikasi SmolVLM. YOLO-World menemukan 14 dari 21 target. Evaluasi ini hanya mengukur deteksi pada gambar.
+On [12 simulated images](vision/reports/detector_eval/metode.md), OWL-ViT found 18 of 21 targets after verification. YOLO-World found 14. These results measure image detection only.
 
-## Persiapan sekali
+## Setup
 
-Gunakan ROS 2 Jazzy, Gazebo Harmonic, Nav2, `rosdep`, `colcon`, Python dengan `venv`, dan GPU NVIDIA dengan CUDA. Jalankan dari direktori utama repositori.
+Use ROS 2 Jazzy, Gazebo Harmonic, Nav2, Python with `venv`, `rosdep`, `colcon`, and an NVIDIA GPU with CUDA. Run all commands from the repository root.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -18,28 +18,28 @@ touch .venv-vision/COLCON_IGNORE
 colcon build --symlink-install
 ```
 
-Model tersimpan di `vision/models/`. Atur parameter deteksi di [vision/config.yaml](vision/config.yaml) dan lokasi pencarian di [tasks/config/semantic_map.yaml](tasks/config/semantic_map.yaml).
+## Run
 
-## Jalankan pencarian objek
-
-**Terminal 1** — Mulai Gazebo, navigasi Nav2, dan Vision. Tambahkan `headless:=true` untuk berjalan tanpa antarmuka grafis.
+**Terminal 1** — Start Gazebo, Nav2, and Vision. Append `headless:=true` to run without a GUI.
 
 ```bash
 source install/setup.bash
 ros2 launch tasks tasks.launch.py
 ```
 
-**Terminal 2** — Setelah navigasi dan Vision siap, kirim perintah pencarian.
+**Terminal 2** — Once Nav2 and Vision are ready, run one search at a time.
 
 ```bash
 source install/setup.bash
 ros2 run tasks tasks_node --text "Find a can in the kitchen."
+ros2 run tasks tasks_node --text "Find a red can in the living room."
+ros2 run tasks tasks_node --text "Find the book in front of the tissue box in the study."
+ros2 run tasks tasks_node --text "Find the nearest bottle."
+ros2 run tasks tasks_node --detector yolo-world --text "Find a can in the kitchen."
 ```
 
-Detektor bawaan adalah OWL-ViT. Tambahkan `--detector yolo-world` untuk membandingkan hasil atau `--plan-only` untuk melihat rencana tanpa menggerakkan robot.
+OWL-ViT is the default detector. Add `--plan-only` to preview a search without moving the robot.
 
-Untuk bertanya tentang gambar kamera saat ini, jalankan di terminal 2 setelah pencarian selesai.
+To ask about the current camera view, run `ros2 run vision vision_cli "What do you see?"`.
 
-```bash
-ros2 run vision vision_cli "What do you see?"
-```
+Edit [vision settings](vision/config.yaml) or [search locations](tasks/config/semantic_map.yaml) to customize the experiment.

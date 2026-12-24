@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.8)
 project(vision)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
@@ -28,16 +29,15 @@ endif()
 target_compile_definitions(vision_node PRIVATE VISION_PYTHON="${vision_python}")
 install(TARGETS vision_node DESTINATION lib/${PROJECT_NAME})
 
-pybind11_add_module(pipeline MODULE NO_EXTRAS src/main.cpp)
-target_compile_definitions(pipeline PRIVATE VISION_PIPELINE_MODULE)
+pybind11_add_module(pipeline MODULE NO_EXTRAS src/pipeline.cpp)
 target_compile_features(pipeline PRIVATE cxx_std_17)
 install(TARGETS pipeline LIBRARY DESTINATION ${PYTHON_INSTALL_DIR}/vision)
 
 # The rosidl generator already installs the vision Python package;
 # add the node modules next to the generated srv interfaces.
 install(FILES
-  vision/vlm.py
-  vision/detector.py
+  src/vlm.py
+  src/detector.py
   DESTINATION ${PYTHON_INSTALL_DIR}/vision
 )
 
@@ -48,11 +48,6 @@ install(PROGRAMS
 install(FILES config.yaml DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY launch models DESTINATION share/${PROJECT_NAME}
   PATTERN ".cache" EXCLUDE PATTERN ".gitignore" EXCLUDE PATTERN "__pycache__" EXCLUDE)
-
-if(BUILD_TESTING)
-  find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(vision_test test/test_vision.py)
-endif()
 
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()

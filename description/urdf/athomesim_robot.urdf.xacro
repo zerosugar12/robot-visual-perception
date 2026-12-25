@@ -2,6 +2,7 @@
 <robot name="athomesim" xmlns:xacro="http://ros.org/wiki/xacro">
 
   <xacro:arg name="controllers_file" default=""/>
+  <xacro:arg name="evaluation_camera" default="false"/>
 
   <!-- ros2 control -->
   <ros2_control name="GzSimSystem" type="system">
@@ -209,7 +210,7 @@
   <joint name="camera_joint" type="fixed">
     <parent link="deck_top_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.14 0 0.03" rpy="0 ${pi/12} 0"/>
+    <origin xyz="0.185 0 0.03" rpy="0 ${pi/12} 0"/>
   </joint>
 
   <!-- ROS optical axes: x right, y down, z forward. -->
@@ -228,8 +229,8 @@
         <optical_frame_id>camera_optical_frame</optical_frame_id>
         <horizontal_fov>${pi/2}</horizontal_fov>
         <image>
-          <width>640</width>
-          <height>480</height>
+          <width>960</width>
+          <height>720</height>
           <format>R8G8B8</format>
         </image>
         <clip>
@@ -238,6 +239,27 @@
         </clip>
       </camera>
     </sensor>
+    <xacro:if value="$(arg evaluation_camera)">
+      <sensor name="gt_camera" type="boundingbox_camera">
+        <topic>/camera/gt_boxes</topic>
+        <camera>
+          <box_type>visible_2d</box_type>
+          <horizontal_fov>${pi/2}</horizontal_fov>
+          <image>
+            <width>960</width>
+            <height>720</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>5.0</far>
+          </clip>
+        </camera>
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>false</visualize>
+      </sensor>
+    </xacro:if>
   </gazebo>
 
   <!-- Base link -->

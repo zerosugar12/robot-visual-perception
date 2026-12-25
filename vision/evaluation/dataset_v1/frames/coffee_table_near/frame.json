@@ -1,0 +1,120 @@
+{
+  "id": "coffee_table_near",
+  "viewpoint": "coffee table",
+  "condition": "near",
+  "rgb": "frames/coffee_table_near/rgb.png",
+  "depth": "frames/coffee_table_near/depth.npy",
+  "width": 960,
+  "height": 720,
+  "camera_info": {
+    "k": [
+      480.0,
+      0.0,
+      480.0,
+      0.0,
+      480.0,
+      360.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "distortion_model": "plumb_bob",
+    "d": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "frame_id": "camera_optical_frame"
+  },
+  "robot_pose": {
+    "x": -1.65,
+    "y": -0.53,
+    "yaw": -1.57
+  },
+  "camera_pose": [
+    [
+      -0.9999996829318346,
+      -0.0002061045188616145,
+      0.0007691925360612497,
+      -1.6498526795585142
+    ],
+    [
+      -0.0007963267107334854,
+      0.258818963039241,
+      -0.9659255200247385,
+      -0.7149999413423894
+    ],
+    [
+      5.551115123125783e-17,
+      -0.9659258262890682,
+      -0.25881904510252074,
+      0.92
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "gt_boxes": [
+    {
+      "object": "tv_remote",
+      "label": "remote control",
+      "label_id": 6,
+      "bbox": [
+        558.0,
+        505.0,
+        630.0,
+        580.0
+      ],
+      "center": [
+        594.0,
+        542.5
+      ],
+      "size": [
+        72.0,
+        75.0
+      ]
+    },
+    {
+      "object": "coke_can",
+      "label": "can",
+      "label_id": 1,
+      "bbox": [
+        461.0,
+        468.0,
+        499.0,
+        548.0
+      ],
+      "center": [
+        480.0,
+        508.0
+      ],
+      "size": [
+        38.0,
+        80.0
+      ]
+    }
+  ],
+  "projection_check": [
+    {
+      "object": "tv_remote",
+      "projected_center": [
+        591.3713582496422,
+        538.5021095477989
+      ],
+      "inside_gt": true
+    },
+    {
+      "object": "coke_can",
+      "projected_center": [
+        480.4241891454807,
+        507.12103716742064
+      ],
+      "inside_gt": true
+    }
+  ]
+}

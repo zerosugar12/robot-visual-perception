@@ -365,17 +365,6 @@ Visualization Manager:
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
-      Name: RGB
-      Topic:
-        Depth: 2
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Best Effort
-        Value: /camera/image
-      Normalize Range: true
-      Value: true
-    - Class: rviz_default_plugins/Image
-      Enabled: true
       Name: Depth
       Topic:
         Depth: 2

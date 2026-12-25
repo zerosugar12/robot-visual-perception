@@ -16,7 +16,7 @@ def main():
     if not client.wait_for_service(timeout_sec=30):
         sys.exit('Service unavailable. Run ros2 launch vision vision.launch.py')
     if not once:
-        print('AthomeSim Vision | Ask in English. Type exit to quit.')
+        print('Florence-2 | Enter a target or "What do you see?". Type exit to quit.')
     while rclpy.ok():
         question = once or input('You: ').strip()
         if question.lower() in ('exit', 'quit'):

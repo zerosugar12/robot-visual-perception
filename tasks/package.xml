@@ -9,9 +9,8 @@
   <depend>ament_index_cpp</depend>
   <depend>vision</depend>
   <depend>boost</depend>
-  <depend>cv_bridge</depend>
+  <depend>semantic_mapping</depend>
   <depend>geometry_msgs</depend>
-  <depend>libopencv-dev</depend>
   <depend>message_filters</depend>
   <depend>nav2_msgs</depend>
   <depend>rclcpp</depend>

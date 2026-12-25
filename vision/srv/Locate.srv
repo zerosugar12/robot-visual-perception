@@ -1,20 +1,16 @@
-# Score stored RGB frames or localize a verified object in registered RGB-D.
 sensor_msgs/Image image
 sensor_msgs/Image depth
 sensor_msgs/CameraInfo info
-bool score_only
 string target
-string surface
 string[] references
 string relation
 string selector
-# Zero selects the OWL-ViT default.
-float64 threshold
 ---
 bool success
 string error
-float64 score
 bool found
 float64[3] point
 int32[4] box
-string evidence
+# All projected observations in the optical frame, even when target is absent.
+string[] labels
+geometry_msgs/Point[] positions

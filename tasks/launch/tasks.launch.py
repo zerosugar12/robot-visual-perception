@@ -1,4 +1,6 @@
-from vision.detector import CONFIG
+from pathlib import Path
+
+from launch_ros.actions import Node
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
@@ -21,5 +23,9 @@ def generate_launch_description():
         DeclareLaunchArgument('headless', default_value='false'),
         include('navigation', 'navigation.launch.py',
                 headless=LaunchConfiguration('headless')),
-        include('vision', 'vision.launch.py', image_size=str(CONFIG['search_image_size'])),
+        DeclareLaunchArgument('object_db', default_value=str(
+            Path.home() / '.local/share/robot-visual-perception/objects.sqlite3')),
+        Node(package='semantic_mapping', executable='object_map', output='screen',
+             parameters=[{'database': LaunchConfiguration('object_db')}]),
+        include('vision', 'vision.launch.py'),
     ])

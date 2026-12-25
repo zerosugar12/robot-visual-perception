@@ -1,0 +1,174 @@
+{
+  "id": "dining_table_oblique",
+  "viewpoint": "dining table",
+  "condition": "oblique",
+  "rgb": "frames/dining_table_oblique/rgb.png",
+  "depth": "frames/dining_table_oblique/depth.npy",
+  "width": 960,
+  "height": 720,
+  "camera_info": {
+    "k": [
+      480.0,
+      0.0,
+      480.0,
+      0.0,
+      480.0,
+      360.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "distortion_model": "plumb_bob",
+    "d": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "frame_id": "camera_optical_frame"
+  },
+  "robot_pose": {
+    "x": 0.62,
+    "y": 0.65,
+    "yaw": 0.2
+  },
+  "camera_pose": [
+    [
+      0.19866933079506144,
+      -0.2536598958137655,
+      0.9466716190196007,
+      0.8013123169006298
+    ],
+    [
+      -0.9800665778412416,
+      -0.05141940648753457,
+      0.1918998375065159,
+      0.6867538261970864
+    ],
+    [
+      5.551115123125783e-17,
+      -0.9659258262890682,
+      -0.25881904510252074,
+      0.92
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "gt_boxes": [
+    {
+      "object": "yellow_mug",
+      "label": "mug",
+      "label_id": 5,
+      "bbox": [
+        716.0,
+        284.0,
+        843.0,
+        389.0
+      ],
+      "center": [
+        779.5,
+        336.5
+      ],
+      "size": [
+        127.0,
+        105.0
+      ]
+    },
+    {
+      "object": "water_bottle",
+      "label": "bottle",
+      "label_id": 3,
+      "bbox": [
+        177.0,
+        194.0,
+        199.0,
+        247.0
+      ],
+      "center": [
+        188.0,
+        220.5
+      ],
+      "size": [
+        22.0,
+        53.0
+      ]
+    },
+    {
+      "object": "green_apple",
+      "label": "apple",
+      "label_id": 4,
+      "bbox": [
+        486.0,
+        285.0,
+        559.0,
+        376.0
+      ],
+      "center": [
+        522.5,
+        330.5
+      ],
+      "size": [
+        73.0,
+        91.0
+      ]
+    },
+    {
+      "object": "blue_can",
+      "label": "can",
+      "label_id": 2,
+      "bbox": [
+        129.0,
+        218.0,
+        153.0,
+        249.0
+      ],
+      "center": [
+        141.0,
+        233.5
+      ],
+      "size": [
+        24.0,
+        31.0
+      ]
+    }
+  ],
+  "projection_check": [
+    {
+      "object": "yellow_mug",
+      "projected_center": [
+        760.2459583007089,
+        335.78540213173477
+      ],
+      "inside_gt": true
+    },
+    {
+      "object": "water_bottle",
+      "projected_center": [
+        187.40220215113388,
+        221.06815829255328
+      ],
+      "inside_gt": true
+    },
+    {
+      "object": "green_apple",
+      "projected_center": [
+        521.9966916290922,
+        337.958278094111
+      ],
+      "inside_gt": true
+    },
+    {
+      "object": "blue_can",
+      "projected_center": [
+        141.52927886062903,
+        233.98468691480224
+      ],
+      "inside_gt": true
+    }
+  ]
+}

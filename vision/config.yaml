@@ -1,15 +1,7 @@
-# Paths are relative to this package's models/ directory.
-smolvlm:
-  repo: HuggingFaceTB/SmolVLM-256M-Instruct
-  path: smolvlm
-  image_size: 1024
-  max_new_tokens: 64
-owlvit:
-  repo: google/owlvit-base-patch32
-  path: owlvit
-  threshold: 0.06
-  nms_iou: 0.4
-max_detections: 4
+florence:
+  repo: florence-community/Florence-2-base-ft
+  revision: 0b03b6f15a4a211370fb204aee4e7dd48887ea37
+  path: florence2
+  image_size: 768
+  max_new_tokens: 128
 image_topic: /camera/image
-# Smaller VLM input for robot search and dataset evaluation.
-search_image_size: 512

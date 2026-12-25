@@ -1,94 +1,48 @@
-# Riset VLM dan deteksi open-vocabulary
+# Florence-2 perception
 
-Jalankan perintah berikut dari root workspace. Eksperimen gambar tersimpan
-bisa berjalan tanpa Task Manager, Gazebo, dan Nav2. Inferensi memerlukan CUDA.
+[config.yaml](config.yaml) pins the native Transformers conversion of Florence-2-base-ft. Use the [workspace setup](../README.md) to download weights before building. Inference loads local weights, uses FP16 on CUDA and falls back to FP32 on CPU.
 
-## Persiapan
+- `<OD>` inventories the current view. These labels are observations, not verified ground truth.
+- `<OPEN_VOCABULARY_DETECTION>` proposes boxes for each user-specified target and reference.
+- `<CAPTION>` describes each crop independently. The query words must occur in the caption. This conservative check can miss synonyms and attributes.
+- `<CAPTION_TO_PHRASE_GROUNDING>` proposes boxes using the phrase-grounding prompt variant.
+- The RGB-D pipeline projects the median central depth through camera intrinsics. Tasks transforms each point into the map frame using the image timestamp.
 
-Node ROS 2 memakai C++17 dan menjalankan Python di proses yang sama lewat
-pybind11. Build memerlukan `python3-dev` dan `pybind11-dev`. Buat virtualenv
-dengan Python sistem yang sama dengan ROS 2 sebelum build.
+The robot updates a viewpoint after a successful observation, including an empty one. Matching labels within 20 cm at the same viewpoint increment their observation count. Other views retain their last observations. These are per-view records, not global object identities.
+
+Search prioritizes exact target labels, then matching final words, then reference labels. Within a tier, the shortest reachable Nav2 path wins. On a miss, search continues. A failed sensor or inference request does not clear the viewpoint.
+
+## Offline evaluation results (Gazebo RGB-D v1)
+
+The script [`vision/scripts/evaluate_grounding.py`](vision/scripts/evaluate_grounding.py) evaluates each method on 16 RGB-D frames with 48 text queries (32 positive, 16 negative), including category, attribute, relation, and negative types. Results are in [`vision/reports/evaluation_v1/`](vision/reports/evaluation_v1/):
+
+| Method | P | R | F1 | Neg FPR | Mean IoU | 3D@15 cm | Mean latency |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `raw` — Open-vocabulary raw | 69.6% | 100.0% | 82.1% | 87.5% | 0.868 | 100.0% | 1.8 s |
+| `verified` — Open-vocabulary + normalized caption (production) | 100.0% | 71.9% | 83.6% | 0.0% | 0.616 | 71.9% | 3.9 s |
+| `phrase` — Phrase grounding raw | 66.7% | 100.0% | 80.0% | 100.0% | 0.897 | 90.6% | 1.9 s |
+
+**Interpretation:** The `raw` method has the highest recall and IoU but also an 87.5% false-positive rate on negative queries. The `verified` method eliminates all false alarms on negatives thanks to the caption verification step, at the cost of higher latency (≈3.9 s per query vs ≈1.8 s) and a drop in precision/recall for some categories (attribute queries drop to 66.7% recall). The `phrase` method gives the highest mean IoU (0.897) and the best 3D@15 cm rate (90.6%) but suffers the worst false-positive rate (100.0% on negatives).
+
+**3D localization:** Surface-point 3D error (Euclidean distance to SDF object centre): mean 3.97 cm (raw), 3.66 cm (verified), 4.03 cm (phrase). 3D@15 cm success: 100% raw / 71.9% verified / 90.6% phrase.
+
+**Negative-false-positive rate** counts predictions on 16 negative queries (e.g. "apple" when no apple is expected, "banana" when none is in the scene). The verified method achieves 0.0; raw and phrase each have 87.5% and 100.0% respectively.
+
+**Latency** covers per-query prompt generation plus crop captions; excludes model loading, `<OD>` scene inventory (≈3.0 s measured), and relation reporting overhead.
+
+Query mix:
+- **category** 16 queries: all positive, per-method P/R/F1 as above
+- **attribute** 12 queries: all positive, verification helps but some object labels are missed (book, tissue_box near/far, desk oblique)
+- **relation** 4 queries: all positive, `consensus_verified` is the only method that consistently filters via `pipeline.related` depth checks
+- **negative** 16 queries: testing that the method correctly rejects absent targets; `verified` achieves 0.0 FPR while raw/phrase falsely detect in most cases.
+
+---
+
+## Offline benchmark
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-python3 -m venv --system-site-packages .venv-vision
-touch .venv-vision/COLCON_IGNORE
-.venv-vision/bin/python -m pip install -r vision/requirements.txt
-.venv-vision/bin/python vision/scripts/download_models.py
-colcon build --symlink-install --packages-select vision
 source install/setup.bash
+.venv-vision/bin/python vision/scripts/benchmark_detector.py --image frame.png --query "can" --repeats 5 --output /tmp/florence
 ```
 
-## Model dan konfigurasi
-
-[config.yaml](config.yaml) mengatur lokasi dan sumber model, topik kamera,
-ukuran gambar, batas token, ambang deteksi, NMS dan jumlah deteksi maksimum.
-Parameter launch seperti `image_size:=512` berlaku untuk proses tersebut.
-Task Manager dan evaluasi memakai `search_image_size` untuk verifikasi VLM.
-
-Semua path model relatif terhadap `vision/models/`. Skrip unduhan
-menyiapkan SmolVLM di `smolvlm/` dan OWL-ViT di `owlvit/`. Bobot diabaikan Git.
-Jalankan skrip setelah clone atau ketika ada model yang belum tersedia.
-
-Dengan `--symlink-install`, mulai ulang proses setelah mengubah konfigurasi.
-Untuk instalasi salinan, build ulang setelah mengubah konfigurasi atau model.
-
-## Eksperimen satu gambar
-
-```bash
-.venv-vision/bin/python vision/scripts/benchmark_detector.py \
-  --image vision/reports/detector_eval/frames/a_counter.png \
-  --query "can" --repeats 5 --output /tmp/vision-benchmark
-```
-
-Buka `/tmp/vision-benchmark/report.html` untuk melihat benchmark waktu dan
-kotak deteksi OWL-ViT. Untuk verifikasi SmolVLM, lihat
-[metode evaluasi](reports/benchmark.md).
-Reproduksi penuh menulis ulang prediksi dan hasil di direktori evaluasi.
-
-CMake memilih `.venv-vision/bin/python` di root workspace jika tersedia.
-Untuk memakai virtualenv lain dengan versi Python yang sama, set
-`ATHOMESIM_PYTHON` ke path absolut interpreter sebelum menjalankan node.
-Secara default, node memuat model lokal secara offline.
-Perubahan C++ memerlukan build ulang. Dengan `--symlink-install`, perubahan
-Python cukup dengan memulai ulang proses.
-
-## Pembagian C++ dan Python
-
-- [src/main.cpp](src/main.cpp) menjalankan node ROS 2 dengan layanan `/vision/ask`,
-  `/vision/ask_image`, dan `/vision/locate`. Jalankan dengan
-  `ros2 launch vision vision.launch.py`. Detektor dimuat saat dibutuhkan.
-- [src/pipeline.cpp](src/pipeline.cpp) berisi kelas `VisionPipeline` dan `VisionRuntime`, proyeksi
-  RGB-D, pemrosesan prompt, relasi spasial, dan verifikasi kandidat.
-  CMake mengompilasi pipeline menjadi modul
-  `vision.pipeline`. Jalankan build dan source workspace sebelum
-  mengimpor modul tersebut, termasuk untuk evaluasi offline.
-- [src/vlm.py](src/vlm.py) menyediakan `SmolVLM.infer(image, question)` untuk gambar PIL.
-- [src/detector.py](src/detector.py) menyediakan `Grounder` (OWL-ViT) dan
-  pengaturan akses GPU bersama.
-
-Untuk eksperimen offline, gunakan API Python dari modul C++ yang sudah dibangun.
-
-```python
-from vision.detector import Grounder
-from vision.pipeline import VisionPipeline
-from vision.vlm import SmolVLM
-
-vlm = SmolVLM(image_size=512)
-pipeline = VisionPipeline(Grounder(), vlm.ask_rgb)
-# rgb berupa array uint8, depth dalam meter, dan k berupa matriks intrinsik datar.
-region, evidence = pipeline.locate(rgb, depth, k, "apple")
-```
-
-Koordinat `region.point` memakai frame kamera. Jika tidak ada objek yang lolos
-verifikasi, hasil `region` adalah `None`. Task Manager menangani transformasi
-ke peta dan navigasi. Perubahan C++ memerlukan build ulang.
-
-## Integrasi dengan task manager
-
-`/vision/locate` menerima target dan gambar. Mode `score_only` memberi skor
-untuk gambar RGB tersimpan. Ambang OWL-ViT dapat diatur lewat `threshold`.
-Untuk lokalisasi, sertakan depth 32FC1 terdaftar dan CameraInfo. Periksa
-`success` untuk status pemrosesan dan `found` untuk hasil verifikasi.
-`point` memakai meter dalam frame kamera dan `box` memakai piksel (x, y, w, h).
-Lihat [Locate.srv](srv/Locate.srv) untuk daftar field.
+Use a local RGB file. Timings cover grounding and crop verification, excluding model loading, scene inventory, navigation and mapping. Florence-2 does not provide the former detector's confidence score. The ROS interface is [Locate.srv](srv/Locate.srv).

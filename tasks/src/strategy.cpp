@@ -152,16 +152,12 @@ std::vector<string> TaskManager::available(const Mission &m, const History &hist
 std::optional<string> TaskManager::next_view(const Mission &m, const History &history,
                                               const Scores &distances, const Scores &scores) const {
   auto names = available(m, history);
-  double longest = 0;
-  for (const auto &name : names)
-    if (distances.count(name)) longest = std::max(longest, distances.at(name));
-  if (longest == 0) longest = 1;
   std::optional<std::tuple<double, double, string>> best;
   for (const auto &name : names) {
     if (!distances.count(name)) continue;
     const double d = distances.at(name);
     const double score = scores.count(name) ? scores.at(name) : 0;
-    auto rank = std::make_tuple(d / longest - 2 * score, d, name);
+    auto rank = std::make_tuple(-score, d, name);
     if (!best || rank < *best) best = rank;
   }
   if (!best) return std::nullopt;
@@ -196,10 +192,8 @@ bool TaskManager::approach(Robot &robot, const View &view) const {
 
 int TaskManager::execute(Robot &robot, const Mission &m) const {
   History history;
-  Scores scores;
   const auto scoped = available(m, {});
-  for (const auto &name : scoped)
-    if (auto score = robot.score_image(m, name)) scores[name] = *score;
+  const auto scores = robot.semantic_scores(m);
   size_t visited = 0;
   while (true) {
     Scores distances;

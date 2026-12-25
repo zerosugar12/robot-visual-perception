@@ -1,0 +1,120 @@
+{
+  "id": "kitchen_counter_near",
+  "viewpoint": "counter",
+  "condition": "near",
+  "rgb": "frames/kitchen_counter_near/rgb.png",
+  "depth": "frames/kitchen_counter_near/depth.npy",
+  "width": 960,
+  "height": 720,
+  "camera_info": {
+    "k": [
+      480.0,
+      0.0,
+      480.0,
+      0.0,
+      480.0,
+      360.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "distortion_model": "plumb_bob",
+    "d": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "frame_id": "camera_optical_frame"
+  },
+  "robot_pose": {
+    "x": 2.45,
+    "y": 1.63,
+    "yaw": 1.31
+  },
+  "camera_pose": [
+    [
+      0.9661849516127341,
+      -0.06673649919975946,
+      0.2490640057327818,
+      2.497702256018544
+    ],
+    [
+      -0.25785003253266936,
+      -0.2500670665688331,
+      0.9332629977345934,
+      1.8087442160483556
+    ],
+    [
+      5.551115123125783e-17,
+      -0.9659258262890682,
+      -0.25881904510252074,
+      0.92
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "gt_boxes": [
+    {
+      "object": "water_bottle",
+      "label": "bottle",
+      "label_id": 3,
+      "bbox": [
+        514.0,
+        96.0,
+        572.0,
+        286.0
+      ],
+      "center": [
+        543.0,
+        191.0
+      ],
+      "size": [
+        58.0,
+        190.0
+      ]
+    },
+    {
+      "object": "blue_can",
+      "label": "can",
+      "label_id": 2,
+      "bbox": [
+        288.0,
+        183.0,
+        354.0,
+        296.0
+      ],
+      "center": [
+        321.0,
+        239.5
+      ],
+      "size": [
+        66.0,
+        113.0
+      ]
+    }
+  ],
+  "projection_check": [
+    {
+      "object": "water_bottle",
+      "projected_center": [
+        543.5769905758148,
+        195.9446963928587
+      ],
+      "inside_gt": true
+    },
+    {
+      "object": "blue_can",
+      "projected_center": [
+        322.8707885190652,
+        240.46101859762229
+      ],
+      "inside_gt": true
+    }
+  ]
+}

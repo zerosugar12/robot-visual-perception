@@ -2,7 +2,7 @@
 <package format="3">
   <name>vision</name>
   <version>0.1.0</version>
-  <description>Visual question answering, open-vocabulary detection and RGB-D grounding.</description>
+  <description>Florence-2 open-vocabulary grounding and RGB-D projection.</description>
   <maintainer email="user@example.com">athome</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -15,6 +15,7 @@
   <depend>python3-dev</depend>
   <build_depend>pybind11-dev</build_depend>
   <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>python3-pil</exec_depend>

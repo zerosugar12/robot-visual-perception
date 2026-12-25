@@ -27,7 +27,8 @@ def generate_launch_description():
     xacro_file = os.path.join(desc_pkg, 'urdf', 'athomesim_robot.urdf.xacro')
 
     robot_description = ParameterValue(
-        Command(['xacro ', xacro_file, ' controllers_file:=', controllers_file]),
+        Command(['xacro ', xacro_file, ' controllers_file:=', controllers_file,
+                 ' evaluation_camera:=', LaunchConfiguration('evaluation_camera')]),
         value_type=str,
     )
 
@@ -103,6 +104,11 @@ def generate_launch_description():
             'RMW_IMPLEMENTATION',
             EnvironmentVariable('RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')),
         DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument('evaluation_camera', default_value='false',
+                              description='Publish visible 2D ground-truth boxes for evaluation'),
+        DeclareLaunchArgument('show_camera', default_value=IfElseSubstitution(
+            LaunchConfiguration('headless'), if_value='false', else_value='true'),
+            description='Show the raw RGB camera in an OpenCV window'),
         DeclareLaunchArgument('rviz', default_value='true',
                               description='Launch debug odom RViz (set false when included from navigation.launch)'),
         *egl_env,
@@ -118,6 +124,8 @@ def generate_launch_description():
         gazebo,
         spawn_robot,
         bridge,
+        Node(package='gazebo', executable='camera_view',
+             condition=IfCondition(LaunchConfiguration('show_camera'))),
         controllers,
         rviz2,
     ])

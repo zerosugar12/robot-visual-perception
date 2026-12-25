@@ -5,6 +5,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 REQUIRED)
@@ -14,7 +15,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Locate.srv"
   "srv/Ask.srv"
   "srv/AskImage.srv"
-  DEPENDENCIES sensor_msgs
+  DEPENDENCIES sensor_msgs geometry_msgs
 )
 
 rosidl_get_typesupport_target(vision_typesupport ${PROJECT_NAME} rosidl_typesupport_cpp)
@@ -40,8 +41,7 @@ install(DIRECTORY include/ DESTINATION include)
 # The rosidl generator already installs the vision Python package;
 # add the node modules next to the generated srv interfaces.
 install(FILES
-  src/vlm.py
-  src/detector.py
+  src/florence.py
   DESTINATION ${PYTHON_INSTALL_DIR}/vision
 )
 
@@ -50,7 +50,8 @@ install(PROGRAMS
   DESTINATION lib/${PROJECT_NAME}
 )
 install(FILES config.yaml DESTINATION share/${PROJECT_NAME})
-install(DIRECTORY launch models DESTINATION share/${PROJECT_NAME}
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
+install(DIRECTORY models/florence2 DESTINATION share/${PROJECT_NAME}/models OPTIONAL
   PATTERN ".cache" EXCLUDE PATTERN ".gitignore" EXCLUDE PATTERN "__pycache__" EXCLUDE)
 
 ament_export_dependencies(rosidl_default_runtime)

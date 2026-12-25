@@ -3,29 +3,25 @@
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <vision/srv/locate.hpp>
 #include <boost/program_options.hpp>
-#include <cv_bridge/cv_bridge.hpp>
+#include <semantic_mapping/srv/object_map.hpp>
 #include <message_filters/subscriber.hpp>
 #include <message_filters/time_synchronizer.hpp>
 #include <nav2_msgs/action/compute_path_to_pose.hpp>
 #include <nav2_msgs/action/navigate_to_pose.hpp>
-#include <opencv2/imgcodecs.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <tf2_ros/buffer.hpp>
 #include <tf2_ros/transform_listener.hpp>
-#include <unistd.h>
 
 #include <chrono>
 #include <cmath>
-#include <cstdlib>
-#include <filesystem>
 #include <future>
 #include <iostream>
 
 namespace tasks {
 using namespace std::chrono_literals;
-namespace fs = std::filesystem;
+using ObjectMap = semantic_mapping::srv::ObjectMap;
 using Clock = std::chrono::steady_clock;
 using Navigate = nav2_msgs::action::NavigateToPose;
 using Plan = nav2_msgs::action::ComputePathToPose;
@@ -35,8 +31,7 @@ using Info = sensor_msgs::msg::CameraInfo;
 using ResultCode = rclcpp_action::ResultCode;
 
 struct Options {
-  std::string text, memory;
-  double threshold = 0;
+  std::string text;
   bool preview = false;
 };
 
@@ -52,8 +47,8 @@ geometry_msgs::msg::PoseStamped goal_pose(Pose p) {
 
 class TaskNode final : public rclcpp::Node, public Robot {
  public:
-  explicit TaskNode(const Options &options)
-      : Node("tasks_search"), options_(options), tf_(get_clock()), listener_(tf_),
+  TaskNode()
+      : Node("tasks_search"), tf_(get_clock()), listener_(tf_),
         rgb_(this, "/camera/image", rmw_qos_profile_sensor_data),
         depth_(this, "/camera/depth_image", rmw_qos_profile_sensor_data),
         sync_(rgb_, depth_, 4) {
@@ -67,11 +62,12 @@ class TaskNode final : public rclcpp::Node, public Robot {
       meters_ = depth;
     });
     executor_.add_node(get_node_base_interface());
-    fs::create_directories(options_.memory);
+    memory_ = create_client<ObjectMap>("/semantic_map/objects_query");
   }
 
   void wait_until_ready() {
     if (!vision_->wait_for_service(30s)) throw std::runtime_error("Start the vision service first.");
+    if (!memory_->wait_for_service(10s)) throw std::runtime_error("Semantic map unavailable");
     if (!nav_->wait_for_action_server(45s)) throw std::runtime_error("Nav2 unavailable");
     wait([&] { return tf_.canTransform("map", "base_link", tf2::TimePointZero); },
          30s, "Localization is not ready");
@@ -140,18 +136,22 @@ class TaskNode final : public rclcpp::Node, public Robot {
     return status == ResultCode::SUCCEEDED || (reached && status == ResultCode::CANCELED);
   }
 
-  std::optional<double> score_image(const Mission &m, const std::string &name) override {
-    auto file = memory_path(name);
-    if (!fs::is_regular_file(file)) return std::nullopt;
-    auto bgr = cv::imread(file.string(), cv::IMREAD_COLOR);
-    if (bgr.empty()) {
-      RCLCPP_WARN(get_logger(), "Skipping unreadable image %s", file.c_str());
-      return std::nullopt;
+  Scores semantic_scores(const Mission &m) override {
+    auto map = query_map(std::make_shared<ObjectMap::Request>());
+    Scores scores;
+    auto noun = [](const std::string &s) { return s.substr(s.rfind(' ') + 1); };
+    for (size_t i = 0; i < map->labels.size(); ++i) {
+      const auto &label = map->labels[i];
+      double value = label == m.target ? 3 : noun(label) == noun(m.target) ? 2 : 0;
+      for (const auto &ref : m.references)
+        if (noun(label) == noun(ref)) value = std::max(value, 1.);
+      if (value > 0) {
+        auto &score = scores[map->viewpoints[i]];
+        score = std::max(score, value);
+        std::cout << "Semantic hint: " << label << " at " << map->viewpoints[i] << std::endl;
+      }
     }
-    auto request = make_request(m);
-    request->score_only = true;
-    cv_bridge::CvImage(std_msgs::msg::Header(), "bgr8", bgr).toImageMsg(request->image);
-    return locate(request)->score;
+    return scores;
   }
 
   std::optional<Point> observe(const Mission &m, const std::string &name, const View &view) override {
@@ -164,28 +164,35 @@ class TaskNode final : public rclcpp::Node, public Robot {
     request->image = *frame_;
     request->depth = *meters_;
     request->info = *info_;
-    request->surface = view.surface;
     const auto &header = request->image.header;
     auto transform = tf_.lookupTransform("map", header.frame_id, rclcpp::Time(header.stamp),
                                          rclcpp::Duration::from_seconds(6));
-    auto file = memory_path(name);
-    auto tmp = file.string() + "." + std::to_string(getpid()) + ".png";
-    auto bgr = cv_bridge::toCvCopy(request->image, "bgr8");
-    if (!cv::imwrite(tmp, bgr->image)) throw std::runtime_error("Cannot save " + tmp);
-    fs::rename(tmp, file);
     const auto response = locate(request);
+    auto to_map = [&](const geometry_msgs::msg::Point &p) {
+      geometry_msgs::msg::PointStamped camera, map;
+      camera.header = header;
+      camera.point = p;
+      tf2::doTransform(camera, map, transform);
+      return map.point;
+    };
+    auto update = std::make_shared<ObjectMap::Request>();
+    update->viewpoint = name;
+    update->room = view.room;
+    update->surface = view.surface;
+    update->labels = response->labels;
+    for (const auto &point : response->positions) update->positions.push_back(to_map(point));
+    query_map(update);
     if (!response->found) return std::nullopt;
-    geometry_msgs::msg::PointStamped camera, map;
-    camera.header = header;
-    camera.point.x = response->point[0];
-    camera.point.y = response->point[1];
-    camera.point.z = response->point[2];
-    tf2::doTransform(camera, map, transform);
-    return Point{map.point.x, map.point.y, map.point.z};
+    geometry_msgs::msg::Point target;
+    target.x = response->point[0];
+    target.y = response->point[1];
+    target.z = response->point[2];
+    const auto point = to_map(target);
+    return Point{point.x, point.y, point.z};
   }
 
  private:
-  Options options_;
+  rclcpp::Client<ObjectMap>::SharedPtr memory_;
   rclcpp::executors::SingleThreadedExecutor executor_;
   tf2_ros::Buffer tf_;
   tf2_ros::TransformListener listener_;
@@ -224,8 +231,11 @@ class TaskNode final : public rclcpp::Node, public Robot {
     return future.get();
   }
 
-  fs::path memory_path(const std::string &name) const {
-    return fs::path(options_.memory) / (name + ".png");
+  ObjectMap::Response::SharedPtr query_map(ObjectMap::Request::SharedPtr req) {
+    auto pending = memory_->async_send_request(req);
+    auto result = await(pending, 10s, "Semantic map timeout");
+    if (!result->success) throw std::runtime_error(result->error);
+    return result;
   }
 
   Locate::Request::SharedPtr make_request(const Mission &m) const {
@@ -234,7 +244,6 @@ class TaskNode final : public rclcpp::Node, public Robot {
     request->references = m.references;
     request->relation = m.relation;
     request->selector = m.selector;
-    request->threshold = options_.threshold;
     return request;
   }
 
@@ -249,21 +258,15 @@ class TaskNode final : public rclcpp::Node, public Robot {
 int run(int argc, char **argv) {
   namespace po = boost::program_options;
   Options opts;
-  const char *home = std::getenv("HOME");
-  opts.memory = (fs::path(home ? home : ".") / ".cache/athomesim/viewpoints").string();
   po::options_description cli("Task Manager semantic object search");
   cli.add_options()
       ("help,h", "Show usage")
       ("text", po::value(&opts.text)->required(), "English command")
-      ("plan-only", po::bool_switch(&opts.preview), "Preview without ROS or robot motion")
-      ("threshold", po::value(&opts.threshold), "OWL-ViT proposal threshold in (0,1]")
-      ("visual-memory", po::value(&opts.memory), "Directory for RGB observations");
+      ("plan-only", po::bool_switch(&opts.preview), "Preview without ROS or robot motion");
   po::variables_map args;
   po::store(po::parse_command_line(argc, argv, cli), args);
   if (args.count("help")) { std::cout << cli << '\n'; return 0; }
   po::notify(args);
-  if (args.count("threshold") && !(opts.threshold > 0 && opts.threshold <= 1))
-    throw std::invalid_argument("--threshold must be in (0, 1]");
   const auto root = ament_index_cpp::get_package_share_directory("tasks");
   TaskManager manager(load_views(root + "/config/semantic_map.yaml"));
   auto mission = manager.understand(opts.text);
@@ -274,7 +277,7 @@ int run(int argc, char **argv) {
     return 0;
   }
   rclcpp::init(0, nullptr);
-  TaskNode node(opts);
+  TaskNode node;
   node.wait_until_ready();
   return manager.execute(node, mission);
 }

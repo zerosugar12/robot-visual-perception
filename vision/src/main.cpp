@@ -63,11 +63,12 @@ py::object depth_array(const Locate::Request &request) {
 class VisionNode final : public rclcpp::Node {
  public:
   VisionNode() : Node("vision") {
-    auto defaults = py::module_::import("vision.detector").attr("DEFAULTS").cast<py::dict>();
+    auto defaults = py::module_::import("vision.florence").attr("DEFAULTS").cast<py::dict>();
     auto model = declare_parameter("model", defaults["model"].cast<std::string>());
     auto edge = declare_parameter("image_size", defaults["image_size"].cast<int>());
-    RCLCPP_INFO(get_logger(), "Loading %s for CUDA FP16 inference", model.c_str());
-    runtime_ = py::module_::import("vision.pipeline").attr("VisionRuntime")(model, edge);
+    RCLCPP_INFO(get_logger(), "Loading Florence-2 from %s", model.c_str());
+    runtime_ = py::module_::import("vision.florence").attr("Florence")(model, edge);
+    locate_fn_ = py::module_::import("vision.pipeline").attr("locate");
 
     // The default service group serializes inference. Camera callbacks stay independent.
     camera_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
@@ -96,7 +97,7 @@ class VisionNode final : public rclcpp::Node {
   }
 
  private:
-  py::object runtime_;
+  py::object runtime_, locate_fn_;
   std::mutex mutex_;
   std::condition_variable frames_;
   Image::ConstSharedPtr latest_;
@@ -143,20 +144,21 @@ class VisionNode final : public rclcpp::Node {
       auto target = strip(req.target);
       if (target.empty()) throw std::invalid_argument("Specify a target");
       auto image = rgb_array(req.image);
-      if (req.score_only) {
-        res.score = runtime_.attr("score")(image, target, req.threshold).cast<double>();
-      } else {
-        auto result = runtime_.attr("locate")(image, depth_array(req), req.info.k, target,
-            req.surface, req.references, req.relation, req.selector, req.threshold)
-            .cast<py::tuple>();
-        res.evidence = result[1].cast<std::string>();
-        auto region = result[0];
-        if (!region.is_none()) {
-          res.point = region.attr("point").cast<decltype(res.point)>();
-          res.box = region.attr("box").cast<decltype(res.box)>();
-          res.score = region.attr("score").cast<double>();
-          res.found = true;
-        }
+      auto result = locate_fn_(runtime_, image, depth_array(req), req.info.k, target,
+                               req.references, req.relation, req.selector).cast<py::tuple>();
+      for (auto observation : result[1]) {
+        res.labels.push_back(observation.attr("label").cast<std::string>());
+        auto xyz = observation.attr("point").cast<std::array<double, 3>>();
+        auto &point = res.positions.emplace_back();
+        point.x = xyz[0];
+        point.y = xyz[1];
+        point.z = xyz[2];
+      }
+      auto region = result[0];
+      if (!region.is_none()) {
+        res.point = region.attr("point").cast<decltype(res.point)>();
+        res.box = region.attr("box").cast<decltype(res.box)>();
+        res.found = true;
       }
       res.success = true;
     } catch (const std::exception &e) {

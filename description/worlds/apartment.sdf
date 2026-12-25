@@ -22,26 +22,26 @@
     <gravity>0.0 0.0 -9.8</gravity>
 
     <scene>
-      <ambient>0.6 0.6 0.6 1</ambient>
+      <ambient>0.69 0.71 0.74 1</ambient>
       <background>0.8 0.8 0.8 1</background>
-      <shadows>false</shadows>
+      <shadows>true</shadows>
       <grid>false</grid>
       <origin_visual>false</origin_visual>
     </scene>
 
     <!-- Sun Light -->
     <light type="directional" name="sun">
-      <cast_shadows>false</cast_shadows>
+      <cast_shadows>true</cast_shadows>
       <pose>0 0 10 0 0 0</pose>
-      <diffuse>0.8 0.8 0.8 1</diffuse>
-      <specular>0.2 0.2 0.2 1</specular>
+      <diffuse>1 0.96 0.89 1</diffuse>
+      <specular>0.68 0.65 0.61 1</specular>
       <attenuation>
         <range>1000</range>
         <constant>0.9</constant>
         <linear>0.01</linear>
         <quadratic>0.001</quadratic>
       </attenuation>
-      <direction>-0.4 0.2 -1.0</direction>
+      <direction>-0.22 0.15 -1.0</direction>
     </light>
 
     <!-- Global Ground Plane -->
@@ -65,7 +65,7 @@
           </surface>
         </collision>
         <visual name="visual">
-          <cast_shadows>false</cast_shadows>
+          <cast_shadows>true</cast_shadows>
           <geometry>
             <plane>
               <normal>0 0 1</normal>
@@ -1306,6 +1306,9 @@
 
     <!-- Living room coffee table: red cola can with a generic printed label. -->
     <model name="coke_can">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>1</label>
+      </plugin>
       <pose>-1.65 -1.45 0.46 0 0 0</pose>
       <link name="body">
         <inertial>
@@ -1318,19 +1321,27 @@
           <geometry><cylinder><radius>0.033</radius><length>0.12</length></cylinder></geometry>
         </collision>
         <visual name="lid">
-          <pose>0 0 0.059 0 0 0</pose>
-          <geometry><cylinder><radius>0.034</radius><length>0.003</length></cylinder></geometry>
+          <pose>0 0 .058 0 0 0</pose>
+          <geometry><cylinder><radius>0.028</radius><length>0.001</length></cylinder></geometry>
           <material>
-            <ambient>0.75 0.78 0.82 1</ambient>
-            <diffuse>0.75 0.78 0.82 1</diffuse>
+            <ambient>.59 .62 .66 1</ambient><diffuse>.59 .62 .66 1</diffuse>
+            <pbr><metal><metalness>0.42</metalness><roughness>0.26</roughness></metal></pbr>
           </material>
         </visual>
-        <visual name="rim">
-          <pose>0 0 -0.058 0 0 0</pose>
-          <geometry><cylinder><radius>0.034</radius><length>0.003</length></cylinder></geometry>
+        <visual name="lip">
+          <pose>0 0 .059 0 0 0</pose>
+          <geometry><mesh><uri>object_assets/rolled_rim.obj</uri></mesh></geometry>
           <material>
-            <ambient>0.75 0.78 0.82 1</ambient>
-            <diffuse>0.75 0.78 0.82 1</diffuse>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0.36</metalness><roughness>0.22</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="foot">
+          <pose>0 0 -.059 3.14159 0 0</pose>
+          <geometry><mesh><uri>object_assets/rolled_rim.obj</uri></mesh></geometry>
+          <material>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0.36</metalness><roughness>0.22</roughness></metal></pbr>
           </material>
         </visual>
         <visual name="printed_body">
@@ -1341,14 +1352,36 @@
           </material>
         </visual>
         <visual name="pull_tab">
-          <pose>0 0.005 0.061 0 0 0</pose>
-          <geometry><box><size>0.012 0.018 0.002</size></box></geometry>
-          <material><ambient>.55 .58 .60 1</ambient><diffuse>.55 .58 .60 1</diffuse></material>
+          <pose>0 .006 .0594 0 0 0</pose>
+          <geometry><mesh><uri>object_assets/pull_ring.obj</uri></mesh></geometry>
+          <material>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0.45</metalness><roughness>0.19</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="rivet">
+          <pose>0 -.002 .0593 0 0 0</pose>
+          <geometry><cylinder><radius>0.002</radius><length>0.0017</length></cylinder></geometry>
+          <material>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.3</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="opening">
+          <pose>0 -.012 .0586 0 0 0</pose>
+          <geometry><cylinder><radius>0.007</radius><length>0.0003</length></cylinder></geometry>
+          <material>
+            <ambient>.13 .15 .18 1</ambient><diffuse>.13 .15 .18 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.3</roughness></metal></pbr>
+          </material>
         </visual>
       </link>
     </model>
 
     <model name="blue_can">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>2</label>
+      </plugin>
       <pose>2.47 2.40 0.91 0 0 0</pose>
       <link name="body">
         <inertial>
@@ -1361,19 +1394,27 @@
           <geometry><cylinder><radius>0.033</radius><length>0.12</length></cylinder></geometry>
         </collision>
         <visual name="lid">
-          <pose>0 0 0.059 0 0 0</pose>
-          <geometry><cylinder><radius>0.034</radius><length>0.003</length></cylinder></geometry>
+          <pose>0 0 .058 0 0 0</pose>
+          <geometry><cylinder><radius>0.028</radius><length>0.001</length></cylinder></geometry>
           <material>
-            <ambient>0.75 0.78 0.82 1</ambient>
-            <diffuse>0.75 0.78 0.82 1</diffuse>
+            <ambient>.59 .62 .66 1</ambient><diffuse>.59 .62 .66 1</diffuse>
+            <pbr><metal><metalness>0.42</metalness><roughness>0.26</roughness></metal></pbr>
           </material>
         </visual>
-        <visual name="rim">
-          <pose>0 0 -0.058 0 0 0</pose>
-          <geometry><cylinder><radius>0.034</radius><length>0.003</length></cylinder></geometry>
+        <visual name="lip">
+          <pose>0 0 .059 0 0 0</pose>
+          <geometry><mesh><uri>object_assets/rolled_rim.obj</uri></mesh></geometry>
           <material>
-            <ambient>0.75 0.78 0.82 1</ambient>
-            <diffuse>0.75 0.78 0.82 1</diffuse>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0.36</metalness><roughness>0.22</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="foot">
+          <pose>0 0 -.059 3.14159 0 0</pose>
+          <geometry><mesh><uri>object_assets/rolled_rim.obj</uri></mesh></geometry>
+          <material>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0.36</metalness><roughness>0.22</roughness></metal></pbr>
           </material>
         </visual>
         <visual name="printed_body">
@@ -1384,15 +1425,37 @@
           </material>
         </visual>
         <visual name="pull_tab">
-          <pose>0 0.005 0.061 0 0 0</pose>
-          <geometry><box><size>0.012 0.018 0.002</size></box></geometry>
-          <material><ambient>.55 .58 .60 1</ambient><diffuse>.55 .58 .60 1</diffuse></material>
+          <pose>0 .006 .0594 0 0 0</pose>
+          <geometry><mesh><uri>object_assets/pull_ring.obj</uri></mesh></geometry>
+          <material>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0.45</metalness><roughness>0.19</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="rivet">
+          <pose>0 -.002 .0593 0 0 0</pose>
+          <geometry><cylinder><radius>0.002</radius><length>0.0017</length></cylinder></geometry>
+          <material>
+            <ambient>.86 .89 .94 1</ambient><diffuse>.86 .89 .94 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.3</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="opening">
+          <pose>0 -.012 .0586 0 0 0</pose>
+          <geometry><cylinder><radius>0.007</radius><length>0.0003</length></cylinder></geometry>
+          <material>
+            <ambient>.13 .15 .18 1</ambient><diffuse>.13 .15 .18 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.3</roughness></metal></pbr>
+          </material>
         </visual>
       </link>
     </model>
 
     <!-- Fixed GPSR props for repeatable RGB-D observations. Kitchen counter. -->
     <model name="water_bottle">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>3</label>
+      </plugin>
       <static>true</static>
       <pose>2.75 2.43 0.965 0 0 0</pose>
       <link name="body">
@@ -1426,6 +1489,9 @@
 
     <!-- Dining table, viewed from the west. -->
     <model name="green_apple">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>4</label>
+      </plugin>
       <static>true</static>
       <pose>1.37 0.75 0.795 0 0 0</pose>
       <link name="body">
@@ -1441,8 +1507,8 @@
           </material>
         </visual>
         <visual name="leaf">
-          <pose>0 .014 .053 .36 0 0</pose>
-          <geometry><box><size>0.013 0.028 0.004</size></box></geometry>
+          <pose>0 -.003 .053 .36 0 0</pose>
+          <geometry><mesh><uri>object_assets/leaf.obj</uri></mesh></geometry>
           <material>
             <ambient>.03 .34 .055 1</ambient>
             <diffuse>.03 .34 .055 1</diffuse>
@@ -1459,6 +1525,9 @@
     </model>
 
     <model name="yellow_mug">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>5</label>
+      </plugin>
       <static>true</static>
       <pose>1.39 0.48 0.805 0 0 0</pose>
       <link name="body">
@@ -1470,6 +1539,22 @@
           <material>
             <ambient>.91 .64 .14 1</ambient><diffuse>.91 .64 .14 1</diffuse>
             <pbr><metal><metalness>0</metalness><roughness>0.29</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="coffee">
+          <pose>0 0 .034 0 0 0</pose>
+          <geometry><cylinder><radius>0.0385</radius><length>0.001</length></cylinder></geometry>
+          <material>
+            <ambient>.095 .035 .012 1</ambient><diffuse>.095 .035 .012 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.15</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="glazed_band">
+          <pose>0 0 .041 0 0 0</pose>
+          <geometry><cylinder><radius>0.0461</radius><length>0.004</length></cylinder></geometry>
+          <material>
+            <ambient>.98 .94 .72 1</ambient><diffuse>.98 .94 .72 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.3</roughness></metal></pbr>
           </material>
         </visual>
         <visual name="ceramic_handle">
@@ -1484,6 +1569,9 @@
 
     <!-- Coffee table, beside the existing can. -->
     <model name="tv_remote">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>6</label>
+      </plugin>
       <static>true</static>
       <pose>-1.84 -1.43 .412 0 0 .26</pose>
       <link name="body">
@@ -1492,10 +1580,10 @@
         </collision>
         <visual name="case">
           <pose>0 0 0 0 0 0</pose>
-          <geometry><box><size>0.052 0.18 0.024</size></box></geometry>
+          <geometry><mesh><uri>object_assets/remote_case.obj</uri></mesh></geometry>
           <material>
-            <ambient>.035 .04 .055 1</ambient>
-            <diffuse>.035 .04 .055 1</diffuse>
+            <ambient>.035 .04 .055 1</ambient><diffuse>.035 .04 .055 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.49</roughness></metal></pbr>
           </material>
         </visual>
         <visual name="power">
@@ -1603,6 +1691,9 @@
 
     <!-- Study desk. -->
     <model name="purple_book">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>7</label>
+      </plugin>
       <static>true</static>
       <pose>2.12 -.34 .77 0 0 -.27</pose>
       <link name="body">
@@ -1615,6 +1706,38 @@
           <material>
             <ambient>.96 .96 .93 1</ambient>
             <diffuse>.96 .96 .93 1</diffuse>
+          </material>
+        </visual>
+        <visual name="page_edge_0">
+          <pose>0 0 -.011 0 0 0</pose>
+          <geometry><box><size>0.1564 0.2144 0.0008</size></box></geometry>
+          <material>
+            <ambient>.68 .58 .44 1</ambient><diffuse>.68 .58 .44 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.9</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="page_edge_1">
+          <pose>0 0 -.004 0 0 0</pose>
+          <geometry><box><size>0.1564 0.2144 0.0008</size></box></geometry>
+          <material>
+            <ambient>.68 .58 .44 1</ambient><diffuse>.68 .58 .44 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.9</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="page_edge_2">
+          <pose>0 0 .003 0 0 0</pose>
+          <geometry><box><size>0.1564 0.2144 0.0008</size></box></geometry>
+          <material>
+            <ambient>.68 .58 .44 1</ambient><diffuse>.68 .58 .44 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.9</roughness></metal></pbr>
+          </material>
+        </visual>
+        <visual name="page_edge_3">
+          <pose>0 0 .009 0 0 0</pose>
+          <geometry><box><size>0.1564 0.2144 0.0008</size></box></geometry>
+          <material>
+            <ambient>.68 .58 .44 1</ambient><diffuse>.68 .58 .44 1</diffuse>
+            <pbr><metal><metalness>0</metalness><roughness>0.9</roughness></metal></pbr>
           </material>
         </visual>
         <visual name="spine">
@@ -1652,6 +1775,9 @@
     </model>
 
     <model name="tissue_box">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+        <label>8</label>
+      </plugin>
       <static>true</static>
       <pose>2.49 -.49 .795 0 0 .15</pose>
       <link name="body">

@@ -38,7 +38,7 @@ struct Robot {
   virtual Point position() = 0;
   virtual std::optional<double> path_length(const View &) = 0;
   virtual bool navigate(Pose, bool transit) = 0;
-  virtual std::optional<double> score_image(const Mission &, const std::string &name) = 0;
+  virtual Scores semantic_scores(const Mission &) = 0;
   virtual std::optional<Point> observe(const Mission &, const std::string &name, const View &) = 0;
 };
 

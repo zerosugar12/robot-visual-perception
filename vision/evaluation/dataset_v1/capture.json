@@ -1,0 +1,1951 @@
+{
+  "name": "gazebo_apartment_grounding_v1",
+  "description": "RGB-D frames captured from Gazebo with visible-2D ground-truth boxes.",
+  "objects": {
+    "1": {
+      "object": "coke_can",
+      "label": "can",
+      "position": [
+        -1.65,
+        -1.45,
+        0.46
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "2": {
+      "object": "blue_can",
+      "label": "can",
+      "position": [
+        2.47,
+        2.4,
+        0.91
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "3": {
+      "object": "water_bottle",
+      "label": "bottle",
+      "position": [
+        2.75,
+        2.43,
+        0.965
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "4": {
+      "object": "green_apple",
+      "label": "apple",
+      "position": [
+        1.37,
+        0.75,
+        0.795
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "5": {
+      "object": "yellow_mug",
+      "label": "mug",
+      "position": [
+        1.39,
+        0.48,
+        0.805
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "6": {
+      "object": "tv_remote",
+      "label": "remote control",
+      "position": [
+        -1.84,
+        -1.43,
+        0.412
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.26
+      ]
+    },
+    "7": {
+      "object": "purple_book",
+      "label": "book",
+      "position": [
+        2.12,
+        -0.34,
+        0.77
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        -0.27
+      ]
+    },
+    "8": {
+      "object": "tissue_box",
+      "label": "tissue box",
+      "position": [
+        2.49,
+        -0.49,
+        0.795
+      ],
+      "pose_rpy": [
+        0.0,
+        0.0,
+        0.15
+      ]
+    }
+  },
+  "frames": [
+    {
+      "id": "coffee_table_near",
+      "viewpoint": "coffee table",
+      "condition": "near",
+      "rgb": "frames/coffee_table_near/rgb.png",
+      "depth": "frames/coffee_table_near/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": -1.65,
+        "y": -0.53,
+        "yaw": -1.57
+      },
+      "camera_pose": [
+        [
+          -0.9999996829318346,
+          -0.0002061045188616145,
+          0.0007691925360612497,
+          -1.6498526795585142
+        ],
+        [
+          -0.0007963267107334854,
+          0.258818963039241,
+          -0.9659255200247385,
+          -0.7149999413423894
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "tv_remote",
+          "label": "remote control",
+          "label_id": 6,
+          "bbox": [
+            558.0,
+            505.0,
+            630.0,
+            580.0
+          ],
+          "center": [
+            594.0,
+            542.5
+          ],
+          "size": [
+            72.0,
+            75.0
+          ]
+        },
+        {
+          "object": "coke_can",
+          "label": "can",
+          "label_id": 1,
+          "bbox": [
+            461.0,
+            468.0,
+            499.0,
+            548.0
+          ],
+          "center": [
+            480.0,
+            508.0
+          ],
+          "size": [
+            38.0,
+            80.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "tv_remote",
+          "projected_center": [
+            591.3713582496422,
+            538.5021095477989
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "coke_can",
+          "projected_center": [
+            480.4241891454807,
+            507.12103716742064
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "coffee_table_far",
+      "viewpoint": "coffee table",
+      "condition": "far",
+      "rgb": "frames/coffee_table_far/rgb.png",
+      "depth": "frames/coffee_table_far/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": -1.65,
+        "y": -0.18,
+        "yaw": -1.57
+      },
+      "camera_pose": [
+        [
+          -0.9999996829318346,
+          -0.0002061045188616145,
+          0.0007691925360612497,
+          -1.6498526795585142
+        ],
+        [
+          -0.0007963267107334854,
+          0.258818963039241,
+          -0.9659255200247385,
+          -0.3649999413423894
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "tv_remote",
+          "label": "remote control",
+          "label_id": 6,
+          "bbox": [
+            537.0,
+            430.0,
+            583.0,
+            470.0
+          ],
+          "center": [
+            560.0,
+            450.0
+          ],
+          "size": [
+            46.0,
+            40.0
+          ]
+        },
+        {
+          "object": "coke_can",
+          "label": "can",
+          "label_id": 1,
+          "bbox": [
+            467.0,
+            400.0,
+            493.0,
+            455.0
+          ],
+          "center": [
+            480.0,
+            427.5
+          ],
+          "size": [
+            26.0,
+            55.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "tv_remote",
+          "projected_center": [
+            559.0295226769459,
+            448.99822300075783
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "coke_can",
+          "projected_center": [
+            480.4159426188284,
+            427.2474187465988
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "coffee_table_oblique",
+      "viewpoint": "coffee table",
+      "condition": "oblique",
+      "rgb": "frames/coffee_table_oblique/rgb.png",
+      "depth": "frames/coffee_table_oblique/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": -1.65,
+        "y": -0.53,
+        "yaw": -1.32
+      },
+      "camera_pose": [
+        [
+          -0.9687151001182652,
+          -0.06423253341455397,
+          0.23971907820198116,
+          -1.604087541444311
+        ],
+        [
+          -0.24817545165237312,
+          0.2507219171890022,
+          -0.9357069335204328,
+          -0.7092122935218791
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "tv_remote",
+          "label": "remote control",
+          "label_id": 6,
+          "bbox": [
+            701.0,
+            529.0,
+            790.0,
+            617.0
+          ],
+          "center": [
+            745.5,
+            573.0
+          ],
+          "size": [
+            89.0,
+            88.0
+          ]
+        },
+        {
+          "object": "coke_can",
+          "label": "can",
+          "label_id": 1,
+          "bbox": [
+            595.0,
+            476.0,
+            639.0,
+            559.0
+          ],
+          "center": [
+            617.0,
+            517.5
+          ],
+          "size": [
+            44.0,
+            83.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "tv_remote",
+          "projected_center": [
+            740.9628377781644,
+            568.254817872435
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "coke_can",
+          "projected_center": [
+            616.7858134300338,
+            516.6887832114176
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "dining_table_near",
+      "viewpoint": "dining table",
+      "condition": "near",
+      "rgb": "frames/dining_table_near/rgb.png",
+      "depth": "frames/dining_table_near/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 0.62,
+        "y": 0.65,
+        "yaw": 0.0
+      },
+      "camera_pose": [
+        [
+          2.220446049250313e-16,
+          -0.2588190451025208,
+          0.9659258262890682,
+          0.8049999999999999
+        ],
+        [
+          -1.0,
+          0.0,
+          1.6653345369377348e-16,
+          0.65
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "yellow_mug",
+          "label": "mug",
+          "label_id": 5,
+          "bbox": [
+            581.0,
+            280.0,
+            685.0,
+            376.0
+          ],
+          "center": [
+            633.0,
+            328.0
+          ],
+          "size": [
+            104.0,
+            96.0
+          ]
+        },
+        {
+          "object": "water_bottle",
+          "label": "bottle",
+          "label_id": 3,
+          "bbox": [
+            7.0,
+            188.0,
+            41.0,
+            249.0
+          ],
+          "center": [
+            24.0,
+            218.5
+          ],
+          "size": [
+            34.0,
+            61.0
+          ]
+        },
+        {
+          "object": "green_apple",
+          "label": "apple",
+          "label_id": 4,
+          "bbox": [
+            359.0,
+            286.0,
+            434.0,
+            377.0
+          ],
+          "center": [
+            396.5,
+            331.5
+          ],
+          "size": [
+            75.0,
+            91.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "yellow_mug",
+          "projected_center": [
+            617.1818678466772,
+            327.45749833347463
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "water_bottle",
+          "projected_center": [
+            22.386767161597735,
+            219.40740808760484
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "green_apple",
+          "projected_center": [
+            396.969450322088,
+            338.8338255429344
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "dining_table_far",
+      "viewpoint": "dining table",
+      "condition": "far",
+      "rgb": "frames/dining_table_far/rgb.png",
+      "depth": "frames/dining_table_far/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 0.27,
+        "y": 0.65,
+        "yaw": 0.0
+      },
+      "camera_pose": [
+        [
+          2.220446049250313e-16,
+          -0.2588190451025208,
+          0.9659258262890682,
+          0.455
+        ],
+        [
+          -1.0,
+          0.0,
+          1.6653345369377348e-16,
+          0.65
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "yellow_mug",
+          "label": "mug",
+          "label_id": 5,
+          "bbox": [
+            544.0,
+            263.0,
+            610.0,
+            323.0
+          ],
+          "center": [
+            577.0,
+            293.0
+          ],
+          "size": [
+            66.0,
+            60.0
+          ]
+        },
+        {
+          "object": "water_bottle",
+          "label": "bottle",
+          "label_id": 3,
+          "bbox": [
+            80.0,
+            195.0,
+            106.0,
+            246.0
+          ],
+          "center": [
+            93.0,
+            220.5
+          ],
+          "size": [
+            26.0,
+            51.0
+          ]
+        },
+        {
+          "object": "green_apple",
+          "label": "apple",
+          "label_id": 4,
+          "bbox": [
+            404.0,
+            266.0,
+            451.0,
+            323.0
+          ],
+          "center": [
+            427.5,
+            294.5
+          ],
+          "size": [
+            47.0,
+            57.0
+          ]
+        },
+        {
+          "object": "blue_can",
+          "label": "can",
+          "label_id": 2,
+          "bbox": [
+            35.0,
+            219.0,
+            61.0,
+            249.0
+          ],
+          "center": [
+            48.0,
+            234.0
+          ],
+          "size": [
+            26.0,
+            30.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "yellow_mug",
+          "projected_center": [
+            567.4687285311027,
+            292.6417022541536
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "water_bottle",
+          "projected_center": [
+            92.54387645504977,
+            221.2436099337886
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "green_apple",
+          "projected_center": [
+            427.6082346895499,
+            299.18432097749167
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "blue_can",
+          "projected_center": [
+            48.993987883041015,
+            233.93416053567952
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "dining_table_oblique",
+      "viewpoint": "dining table",
+      "condition": "oblique",
+      "rgb": "frames/dining_table_oblique/rgb.png",
+      "depth": "frames/dining_table_oblique/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 0.62,
+        "y": 0.65,
+        "yaw": 0.2
+      },
+      "camera_pose": [
+        [
+          0.19866933079506144,
+          -0.2536598958137655,
+          0.9466716190196007,
+          0.8013123169006298
+        ],
+        [
+          -0.9800665778412416,
+          -0.05141940648753457,
+          0.1918998375065159,
+          0.6867538261970864
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "yellow_mug",
+          "label": "mug",
+          "label_id": 5,
+          "bbox": [
+            716.0,
+            284.0,
+            843.0,
+            389.0
+          ],
+          "center": [
+            779.5,
+            336.5
+          ],
+          "size": [
+            127.0,
+            105.0
+          ]
+        },
+        {
+          "object": "water_bottle",
+          "label": "bottle",
+          "label_id": 3,
+          "bbox": [
+            177.0,
+            194.0,
+            199.0,
+            247.0
+          ],
+          "center": [
+            188.0,
+            220.5
+          ],
+          "size": [
+            22.0,
+            53.0
+          ]
+        },
+        {
+          "object": "green_apple",
+          "label": "apple",
+          "label_id": 4,
+          "bbox": [
+            486.0,
+            285.0,
+            559.0,
+            376.0
+          ],
+          "center": [
+            522.5,
+            330.5
+          ],
+          "size": [
+            73.0,
+            91.0
+          ]
+        },
+        {
+          "object": "blue_can",
+          "label": "can",
+          "label_id": 2,
+          "bbox": [
+            129.0,
+            218.0,
+            153.0,
+            249.0
+          ],
+          "center": [
+            141.0,
+            233.5
+          ],
+          "size": [
+            24.0,
+            31.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "yellow_mug",
+          "projected_center": [
+            760.2459583007089,
+            335.78540213173477
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "water_bottle",
+          "projected_center": [
+            187.40220215113388,
+            221.06815829255328
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "green_apple",
+          "projected_center": [
+            521.9966916290922,
+            337.958278094111
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "blue_can",
+          "projected_center": [
+            141.52927886062903,
+            233.98468691480224
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "kitchen_counter_near",
+      "viewpoint": "counter",
+      "condition": "near",
+      "rgb": "frames/kitchen_counter_near/rgb.png",
+      "depth": "frames/kitchen_counter_near/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 2.45,
+        "y": 1.63,
+        "yaw": 1.31
+      },
+      "camera_pose": [
+        [
+          0.9661849516127341,
+          -0.06673649919975946,
+          0.2490640057327818,
+          2.497702256018544
+        ],
+        [
+          -0.25785003253266936,
+          -0.2500670665688331,
+          0.9332629977345934,
+          1.8087442160483556
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "water_bottle",
+          "label": "bottle",
+          "label_id": 3,
+          "bbox": [
+            514.0,
+            96.0,
+            572.0,
+            286.0
+          ],
+          "center": [
+            543.0,
+            191.0
+          ],
+          "size": [
+            58.0,
+            190.0
+          ]
+        },
+        {
+          "object": "blue_can",
+          "label": "can",
+          "label_id": 2,
+          "bbox": [
+            288.0,
+            183.0,
+            354.0,
+            296.0
+          ],
+          "center": [
+            321.0,
+            239.5
+          ],
+          "size": [
+            66.0,
+            113.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "water_bottle",
+          "projected_center": [
+            543.5769905758148,
+            195.9446963928587
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "blue_can",
+          "projected_center": [
+            322.8707885190652,
+            240.46101859762229
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "kitchen_counter_far",
+      "viewpoint": "counter",
+      "condition": "far",
+      "rgb": "frames/kitchen_counter_far/rgb.png",
+      "depth": "frames/kitchen_counter_far/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 2.37,
+        "y": 1.34,
+        "yaw": 1.31
+      },
+      "camera_pose": [
+        [
+          0.9661849516127341,
+          -0.06673649919975946,
+          0.2490640057327818,
+          2.417702256018544
+        ],
+        [
+          -0.25785003253266936,
+          -0.2500670665688331,
+          0.9332629977345934,
+          1.518744216048356
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "water_bottle",
+          "label": "bottle",
+          "label_id": 3,
+          "bbox": [
+            505.0,
+            141.0,
+            544.0,
+            269.0
+          ],
+          "center": [
+            524.5,
+            205.0
+          ],
+          "size": [
+            39.0,
+            128.0
+          ]
+        },
+        {
+          "object": "blue_can",
+          "label": "can",
+          "label_id": 2,
+          "bbox": [
+            358.0,
+            201.0,
+            398.0,
+            273.0
+          ],
+          "center": [
+            378.0,
+            237.0
+          ],
+          "size": [
+            40.0,
+            72.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "water_bottle",
+          "projected_center": [
+            524.8425434573694,
+            207.1189924872286
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "blue_can",
+          "projected_center": [
+            378.79302996130656,
+            237.313966561228
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "counter_left",
+      "viewpoint": "counter left",
+      "condition": "oblique",
+      "rgb": "frames/counter_left/rgb.png",
+      "depth": "frames/counter_left/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 2.08,
+        "y": 1.81,
+        "yaw": 0.8
+      },
+      "camera_pose": [
+        [
+          0.7173560908995229,
+          -0.18032096522975286,
+          0.6729670039072982,
+          2.208890741229226
+        ],
+        [
+          -0.6967067093471653,
+          -0.1856654184450916,
+          0.6929127748456175,
+          1.9427108768164119
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "water_bottle",
+          "label": "bottle",
+          "label_id": 3,
+          "bbox": [
+            488.0,
+            108.0,
+            540.0,
+            282.0
+          ],
+          "center": [
+            514.0,
+            195.0
+          ],
+          "size": [
+            52.0,
+            174.0
+          ]
+        },
+        {
+          "object": "blue_can",
+          "label": "can",
+          "label_id": 2,
+          "bbox": [
+            316.0,
+            178.0,
+            386.0,
+            304.0
+          ],
+          "center": [
+            351.0,
+            241.0
+          ],
+          "size": [
+            70.0,
+            126.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "water_bottle",
+          "projected_center": [
+            513.8502922215492,
+            198.98281764912878
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "blue_can",
+          "projected_center": [
+            352.7334295410479,
+            241.42003183500998
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "shelves",
+      "viewpoint": "shelves",
+      "condition": "oblique",
+      "rgb": "frames/shelves/rgb.png",
+      "depth": "frames/shelves/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 1.15,
+        "y": 1.94,
+        "yaw": 1.36
+      },
+      "camera_pose": [
+        [
+          0.9778646024353163,
+          -0.05415495170454252,
+          0.20210903124279125,
+          1.1887091531899125
+        ],
+        [
+          -0.20923866589141904,
+          -0.25308998264186466,
+          0.944544674106164,
+          2.1209049514505334
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [],
+      "projection_check": []
+    },
+    {
+      "id": "desk_near",
+      "viewpoint": "desk",
+      "condition": "near",
+      "rgb": "frames/desk_near/rgb.png",
+      "depth": "frames/desk_near/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 1.68,
+        "y": -1.14,
+        "yaw": 0.86
+      },
+      "camera_pose": [
+        [
+          0.7578425628952771,
+          -0.16886324249932622,
+          0.6302062005383093,
+          1.8007009316103495
+        ],
+        [
+          -0.6524374681640517,
+          -0.19614408846660264,
+          0.7320197037616456,
+          -0.9997991258643737
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "tissue_box",
+          "label": "tissue box",
+          "label_id": 8,
+          "bbox": [
+            532.0,
+            234.0,
+            641.0,
+            344.0
+          ],
+          "center": [
+            586.5,
+            289.0
+          ],
+          "size": [
+            109.0,
+            110.0
+          ]
+        },
+        {
+          "object": "purple_book",
+          "label": "book",
+          "label_id": 7,
+          "bbox": [
+            291.0,
+            308.0,
+            429.0,
+            372.0
+          ],
+          "center": [
+            360.0,
+            340.0
+          ],
+          "size": [
+            138.0,
+            64.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "tissue_box",
+          "projected_center": [
+            588.4471979886904,
+            305.3383267486612
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "purple_book",
+          "projected_center": [
+            354.86099567619556,
+            334.47771498842076
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "desk_far",
+      "viewpoint": "desk",
+      "condition": "far",
+      "rgb": "frames/desk_far/rgb.png",
+      "depth": "frames/desk_far/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 1.49,
+        "y": -1.34,
+        "yaw": 0.86
+      },
+      "camera_pose": [
+        [
+          0.7578425628952771,
+          -0.16886324249932622,
+          0.6302062005383093,
+          1.6107009316103496
+        ],
+        [
+          -0.6524374681640517,
+          -0.19614408846660264,
+          0.7320197037616456,
+          -1.1997991258643739
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "tissue_box",
+          "label": "tissue box",
+          "label_id": 8,
+          "bbox": [
+            525.0,
+            234.0,
+            608.0,
+            314.0
+          ],
+          "center": [
+            566.5,
+            274.0
+          ],
+          "size": [
+            83.0,
+            80.0
+          ]
+        },
+        {
+          "object": "purple_book",
+          "label": "book",
+          "label_id": 7,
+          "bbox": [
+            345.0,
+            290.0,
+            450.0,
+            329.0
+          ],
+          "center": [
+            397.5,
+            309.5
+          ],
+          "size": [
+            105.0,
+            39.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "tissue_box",
+          "projected_center": [
+            568.2124501369004,
+            287.54363840252637
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "purple_book",
+          "projected_center": [
+            395.0824750604816,
+            306.7399065165873
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "desk_oblique",
+      "viewpoint": "desk",
+      "condition": "oblique",
+      "rgb": "frames/desk_oblique/rgb.png",
+      "depth": "frames/desk_oblique/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 1.68,
+        "y": -1.14,
+        "yaw": 1.11
+      },
+      "camera_pose": [
+        [
+          0.8956986856800477,
+          -0.11508686915692712,
+          0.4295100429776833,
+          1.7622623805972157
+        ],
+        [
+          -0.44466151674170656,
+          -0.23182387852729283,
+          0.8651784930715325,
+          -0.9742957431491911
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [
+        {
+          "object": "tissue_box",
+          "label": "tissue box",
+          "label_id": 8,
+          "bbox": [
+            686.0,
+            234.0,
+            821.0,
+            355.0
+          ],
+          "center": [
+            753.5,
+            294.5
+          ],
+          "size": [
+            135.0,
+            121.0
+          ]
+        },
+        {
+          "object": "purple_book",
+          "label": "book",
+          "label_id": 7,
+          "bbox": [
+            444.0,
+            307.0,
+            581.0,
+            366.0
+          ],
+          "center": [
+            512.5,
+            336.5
+          ],
+          "size": [
+            137.0,
+            59.0
+          ]
+        }
+      ],
+      "projection_check": [
+        {
+          "object": "tissue_box",
+          "projected_center": [
+            754.2588408384493,
+            312.6967544744201
+          ],
+          "inside_gt": true
+        },
+        {
+          "object": "purple_book",
+          "projected_center": [
+            504.8518660935472,
+            331.94358310284247
+          ],
+          "inside_gt": true
+        }
+      ]
+    },
+    {
+      "id": "armchairs",
+      "viewpoint": "armchairs",
+      "condition": "oblique",
+      "rgb": "frames/armchairs/rgb.png",
+      "depth": "frames/armchairs/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": -0.62,
+        "y": -1.48,
+        "yaw": -2.31
+      },
+      "camera_pose": [
+        [
+          -0.7390052780594709,
+          0.1743662963705005,
+          -0.6507438771823203,
+          -0.7446344325849937
+        ],
+        [
+          0.6736996355945608,
+          0.1912686403930751,
+          -0.713824283841577,
+          -1.616715976441002
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [],
+      "projection_check": []
+    },
+    {
+      "id": "bed",
+      "viewpoint": "bed",
+      "condition": "oblique",
+      "rgb": "frames/bed/rgb.png",
+      "depth": "frames/bed/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": -1.4,
+        "y": 1.0,
+        "yaw": 1.57
+      },
+      "camera_pose": [
+        [
+          0.9999996829318346,
+          -0.0002061045188616145,
+          0.0007691925360609166,
+          -1.3998526795585142
+        ],
+        [
+          -0.0007963267107330413,
+          -0.258818963039241,
+          0.9659255200247385,
+          1.1849999413423893
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [],
+      "projection_check": []
+    },
+    {
+      "id": "cabinet",
+      "viewpoint": "cabinet",
+      "condition": "oblique",
+      "rgb": "frames/cabinet/rgb.png",
+      "depth": "frames/cabinet/depth.npy",
+      "width": 960,
+      "height": 720,
+      "camera_info": {
+        "k": [
+          480.0,
+          0.0,
+          480.0,
+          0.0,
+          480.0,
+          360.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "distortion_model": "plumb_bob",
+        "d": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "camera_optical_frame"
+      },
+      "robot_pose": {
+        "x": 0.75,
+        "y": -1.75,
+        "yaw": -1.57
+      },
+      "camera_pose": [
+        [
+          -0.9999996829318346,
+          -0.0002061045188616145,
+          0.0007691925360612497,
+          0.7501473204414857
+        ],
+        [
+          -0.0007963267107334854,
+          0.258818963039241,
+          -0.9659255200247385,
+          -1.9349999413423893
+        ],
+        [
+          5.551115123125783e-17,
+          -0.9659258262890682,
+          -0.25881904510252074,
+          0.92
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "gt_boxes": [],
+      "projection_check": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {"id": "coffee_table_near", "viewpoint": "coffee table", "condition": "near", "pose": [-1.65, -0.53, -1.57]},
+  {"id": "coffee_table_far", "viewpoint": "coffee table", "condition": "far", "pose": [-1.65, -0.18, -1.57]},
+  {"id": "coffee_table_oblique", "viewpoint": "coffee table", "condition": "oblique", "pose": [-1.65, -0.53, -1.32]},
+  {"id": "dining_table_near", "viewpoint": "dining table", "condition": "near", "pose": [0.62, 0.65, 0.0]},
+  {"id": "dining_table_far", "viewpoint": "dining table", "condition": "far", "pose": [0.27, 0.65, 0.0]},
+  {"id": "dining_table_oblique", "viewpoint": "dining table", "condition": "oblique", "pose": [0.62, 0.65, 0.2]},
+  {"id": "kitchen_counter_near", "viewpoint": "counter", "condition": "near", "pose": [2.45, 1.63, 1.31]},
+  {"id": "kitchen_counter_far", "viewpoint": "counter", "condition": "far", "pose": [2.37, 1.34, 1.31]},
+  {"id": "counter_left", "viewpoint": "counter left", "condition": "oblique", "pose": [2.08, 1.81, 0.8]},
+  {"id": "shelves", "viewpoint": "shelves", "condition": "oblique", "pose": [1.15, 1.94, 1.36]},
+  {"id": "desk_near", "viewpoint": "desk", "condition": "near", "pose": [1.68, -1.14, 0.86]},
+  {"id": "desk_far", "viewpoint": "desk", "condition": "far", "pose": [1.49, -1.34, 0.86]},
+  {"id": "desk_oblique", "viewpoint": "desk", "condition": "oblique", "pose": [1.68, -1.14, 1.11]},
+  {"id": "armchairs", "viewpoint": "armchairs", "condition": "oblique", "pose": [-0.62, -1.48, -2.31]},
+  {"id": "bed", "viewpoint": "bed", "condition": "oblique", "pose": [-1.4, 1.0, 1.57]},
+  {"id": "cabinet", "viewpoint": "cabinet", "condition": "oblique", "pose": [0.75, -1.75, -1.57]}
+]

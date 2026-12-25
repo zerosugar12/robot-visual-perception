@@ -1,0 +1,26 @@
+controller_manager:
+  ros__parameters:
+    # Cocokkan dengan max_step_size 0.005 s di apartment.sdf (200 Hz).
+    update_rate: 200
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    omni_controller:
+      type: omni_wheel_drive_controller/OmniWheelDriveController
+
+omni_controller:
+  ros__parameters:
+    wheel_names:
+      - athomesim_wheel_joint_1
+      - athomesim_wheel_joint_2
+      - athomesim_wheel_joint_3
+    wheel_offset: 0.0
+    robot_radius: 0.188
+    wheel_radius: 0.058
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    open_loop: false
+    position_feedback: false
+    enable_odom_tf: true
+    cmd_vel_timeout: 0.5

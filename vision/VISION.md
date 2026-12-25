@@ -6,15 +6,16 @@
 - `<OPEN_VOCABULARY_DETECTION>` proposes boxes for each user-specified target and reference.
 - `<CAPTION>` describes each crop independently. The query words must occur in the caption. This conservative check can miss synonyms and attributes.
 - `<CAPTION_TO_PHRASE_GROUNDING>` proposes boxes using the phrase-grounding prompt variant.
-- The RGB-D pipeline projects the median central depth through camera intrinsics. Tasks transforms each point into the map frame using the image timestamp.
+- The RGB-D pipeline ([pipeline.cpp](src/pipeline.cpp)) projects the median central depth through camera intrinsics and applies 2D/depth checks for spatial relations and candidate selection.
+- Ground truth is used only by [evaluate_grounding.py](scripts/evaluate_grounding.py) for scoring; it never enters prompts or inference.
 
-The robot updates a viewpoint after a successful observation, including an empty one. Matching labels within 20 cm at the same viewpoint increment their observation count. Other views retain their last observations. These are per-view records, not global object identities.
+## Method modes
 
-Search prioritizes exact target labels, then matching final words, then reference labels. Within a tier, the shortest reachable Nav2 path wins. On a miss, search continues. A failed sensor or inference request does not clear the viewpoint.
+Implemented in [florence.py](src/florence.py): `raw`, `strict`, `verified`, `phrase`, `phrase_verified`, `consensus`, `consensus_verified`. The ROS node uses `verified` by default. The final evaluation reports `raw`, `verified`, and `phrase`; the remaining modes are available as ablation options.
 
 ## Offline evaluation results (Gazebo RGB-D v1)
 
-The script [`vision/scripts/evaluate_grounding.py`](vision/scripts/evaluate_grounding.py) evaluates each method on 16 RGB-D frames with 48 text queries (32 positive, 16 negative), including category, attribute, relation, and negative types. Results are in [`vision/reports/evaluation_v1/`](vision/reports/evaluation_v1/):
+The script [`evaluate_grounding.py`](scripts/evaluate_grounding.py) evaluates each method on 16 RGB-D frames with 48 text queries (32 positive, 16 negative), including category, attribute, relation, and negative types. Results are in [`reports/evaluation_v1/`](reports/evaluation_v1/):
 
 | Method | P | R | F1 | Neg FPR | Mean IoU | 3D@15 cm | Mean latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -36,8 +37,6 @@ Query mix:
 - **relation** 4 queries: all positive, `consensus_verified` is the only method that consistently filters via `pipeline.related` depth checks
 - **negative** 16 queries: testing that the method correctly rejects absent targets; `verified` achieves 0.0 FPR while raw/phrase falsely detect in most cases.
 
----
-
 ## Offline benchmark
 
 ```bash
@@ -45,4 +44,4 @@ source install/setup.bash
 .venv-vision/bin/python vision/scripts/benchmark_detector.py --image frame.png --query "can" --repeats 5 --output /tmp/florence
 ```
 
-Use a local RGB file. Timings cover grounding and crop verification, excluding model loading, scene inventory, navigation and mapping. Florence-2 does not provide the former detector's confidence score. The ROS interface is [Locate.srv](srv/Locate.srv).
+Use a local RGB file. Timings cover grounding and crop verification, excluding model loading and scene inventory. Florence-2 does not provide the former detector's confidence score. The ROS interface is [Locate.srv](srv/Locate.srv).

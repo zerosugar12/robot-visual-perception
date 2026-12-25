@@ -1,2 +1,0 @@
-# Empty dock database. Docking actions can still provide the dock pose explicitly.
-docks: {}

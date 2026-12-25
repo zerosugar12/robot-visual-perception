@@ -121,7 +121,7 @@ class VisionNode final : public rclcpp::Node {
     if (!image) {
       std::unique_lock<std::mutex> lock(mutex_);
       if (!frames_.wait_for(lock, 5s, [&] { return latest_ && Clock::now() - received_ <= 3s; })) {
-        res.answer = "No recent RGB frame. Check Gazebo and the camera topic.";
+        res.answer = "No recent RGB frame. Check the camera topic.";
         return;
       }
       snapshot = latest_;

@@ -55,7 +55,7 @@ def generate_launch_description():
             ]),
         ]),
         launch_arguments={
-            'gz_args': [os.path.join(desc_pkg, 'worlds', 'apartment.sdf'), ' -r',
+            'gz_args': [os.path.join(desc_pkg, 'worlds', 'house.sdf'), ' -r',
                         IfElseSubstitution(LaunchConfiguration('headless'),
                                            if_value=' -s --headless-rendering', else_value='')],
         }.items(),
@@ -67,6 +67,7 @@ def generate_launch_description():
         arguments=[
             '-topic', 'robot_description',
             '-name', 'athomesim',
+            '-world', 'house',
             '-x', SPAWN_X,
             '-y', SPAWN_Y,
             '-z', SPAWN_Z,
@@ -108,6 +109,7 @@ def generate_launch_description():
     vision = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([FindPackageShare('vision'), 'launch', 'vision.launch.py'])),
+        launch_arguments={'show_camera': LaunchConfiguration('show_camera')}.items(),
         condition=IfCondition(demo),
     )
 
@@ -130,7 +132,7 @@ def generate_launch_description():
                               description='Publish ground-truth boxes'),
         DeclareLaunchArgument('show_camera', default_value=IfElseSubstitution(
             LaunchConfiguration('headless'), if_value='false', else_value='true'),
-            description='Show the Robot POV window'),
+            description='Show Robot POV in demo mode'),
         DeclareLaunchArgument('rviz', default_value=IfElseSubstitution(
             LaunchConfiguration('headless'), if_value='false', else_value='true'),
             description='Show navigation or odometry in RViz'),
@@ -147,8 +149,6 @@ def generate_launch_description():
         gazebo,
         spawn_robot,
         bridge,
-        Node(package='gazebo', executable='camera_view',
-             condition=IfCondition(LaunchConfiguration('show_camera'))),
         controllers,
         rviz2,
         nav2,

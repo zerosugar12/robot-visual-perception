@@ -3,9 +3,7 @@
     {
       "name": "ROS 2",
       "compileCommands": [
-        "${workspaceFolder}/build/gazebo/compile_commands.json",
-        "${workspaceFolder}/build/vision/compile_commands.json",
-        "${workspaceFolder}/build/tasks/compile_commands.json"
+        "${workspaceFolder}/build/vision/compile_commands.json"
       ]
     }
   ],

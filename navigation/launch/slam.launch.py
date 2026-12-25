@@ -2,9 +2,9 @@
 
     ros2 launch navigation slam.launch.py
 
-Simpan peta hasil SLAM sebagai map/apartment.yaml agar dipakai navigation.launch.py:
+Simpan peta hasil SLAM sebagai map/house.yaml agar dipakai navigation.launch.py:
 
-    ros2 run nav2_map_server map_saver_cli -f <path-ke>/navigation/map/apartment
+    ros2 run nav2_map_server map_saver_cli -f <path-ke>/navigation/map/house
 """
 import os
 from shlex import quote

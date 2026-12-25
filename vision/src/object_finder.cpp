@@ -48,7 +48,7 @@ struct View {
   Pose pose;
 };
 struct Mission {
-  std::string intent, target, room = "apartment", relation, selector;
+  std::string intent, target, room = "house", relation, selector;
   std::vector<std::string> references;
   std::string describe() const;
 };
@@ -378,14 +378,14 @@ Mission TaskManager::understand(string command) const {
   }
   validate_name(mission.target);
   for (auto place : places) {
-    if (place.empty() || place == "apartment") continue;
+    if (place.empty() || place == "house") continue;
     if (views_.count(place)) place = views_.at(place).room;
     else if (place == "kitchen counter") place = "kitchen";
     else if (std::none_of(views_.begin(), views_.end(),
                           [&](const auto &item) { return item.second.room == place; }))
       throw std::invalid_argument("Unknown search location: " + place);
-    if (mission.room != "apartment" && mission.room != place)
-      throw std::invalid_argument("Choose one room or the whole apartment.");
+    if (mission.room != "house" && mission.room != place)
+      throw std::invalid_argument("Choose one room or the whole house.");
     mission.room = place;
   }
   return mission;
@@ -394,7 +394,7 @@ Mission TaskManager::understand(string command) const {
 std::vector<string> TaskManager::available(const Mission &m, const History &history) const {
   std::vector<string> names;
   for (const auto &[name, view] : views_)
-    if (!history.count(name) && (m.room == "apartment" || m.room == view.room))
+    if (!history.count(name) && (m.room == "house" || m.room == view.room))
       names.push_back(name);
   return names;
 }

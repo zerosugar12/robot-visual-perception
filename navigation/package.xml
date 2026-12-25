@@ -2,7 +2,7 @@
 <package format="3">
   <name>navigation</name>
   <version>1.0.0</version>
-  <description>AthomeSim navigation and SLAM in the apartment world</description>
+  <description>AthomeSim navigation and SLAM in the house world</description>
   <maintainer email="user@example.com">athome</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

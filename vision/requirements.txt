@@ -3,4 +3,6 @@ torchvision>=0.17
 transformers==4.57.6
 Pillow>=10
 PyYAML>=6
-matplotlib>=3.6
+
+# Get the tracked weights with git lfs pull. Hugging Face fallback:
+# .venv-vision/bin/hf download florence-community/Florence-2-base-ft --revision 0b03b6f15a4a211370fb204aee4e7dd48887ea37 --include '*.json' '*.txt' 'model.safetensors' --local-dir vision/models/florence2

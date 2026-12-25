@@ -1,21 +1,25 @@
 #include <pybind11/embed.h>
-#include <vision/strip.hpp>
+#include "strip.hpp"
 
 #include <pybind11/stl.h>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
+#include <future>
 #include <iostream>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <vision/srv/ask.hpp>
 #include <vision/srv/ask_image.hpp>
 #include <vision/srv/locate.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <cv_bridge/cv_bridge.hpp>
+#include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 
 #include <condition_variable>
@@ -66,6 +70,7 @@ py::object depth_array(const Locate::Request &request) {
 class VisionNode final : public rclcpp::Node {
  public:
   VisionNode() : Node("vision") {
+    show_camera_ = declare_parameter("show_camera", false);
     auto defaults = py::module_::import("vision.florence_inference").attr("DEFAULTS").cast<py::dict>();
     auto model = declare_parameter("model", defaults["model"].cast<std::string>());
     auto edge = declare_parameter("image_size", defaults["image_size"].cast<int>());
@@ -103,11 +108,43 @@ class VisionNode final : public rclcpp::Node {
     RCLCPP_INFO(get_logger(), "Ready: /vision/ask, /vision/ask_image, /vision/locate");
   }
 
+  void run(rclcpp::Executor &executor) {
+    if (!show_camera_) {
+      executor.spin();
+      return;
+    }
+
+    // HighGUI stays on the main thread while ROS processes frames and services.
+    auto spinning = std::async(std::launch::async, [&] { executor.spin(); });
+    constexpr auto title = "Robot POV";
+    try {
+      cv::namedWindow(title, cv::WINDOW_NORMAL | cv::WINDOW_KEEPRATIO);
+      cv::resizeWindow(title, 480, 480);
+      while (rclcpp::ok() && spinning.wait_for(0ms) != std::future_status::ready) {
+        Image::ConstSharedPtr frame;
+        {
+          std::lock_guard<std::mutex> lock(mutex_);
+          frame = std::exchange(preview_frame_, nullptr);
+        }
+        if (frame) cv::imshow(title, cv_bridge::toCvShare(frame, "bgr8")->image);
+        const int key = cv::waitKey(20);
+        if (key == 27 || key == 'q' || cv::getWindowProperty(title, cv::WND_PROP_VISIBLE) < 1)
+          break;
+      }
+      cv::destroyAllWindows();
+    } catch (const cv::Exception &e) {
+      RCLCPP_WARN(get_logger(), "Robot POV closed: %s", e.what());
+    }
+    show_camera_ = false;
+    spinning.get();
+  }
+
  private:
   py::object runtime_, locate_fn_;
   std::mutex mutex_;
   std::condition_variable frames_;
-  Image::ConstSharedPtr latest_;
+  Image::ConstSharedPtr latest_, preview_frame_;
+  std::atomic_bool show_camera_{false};
   Clock::time_point received_;
   rclcpp::CallbackGroup::SharedPtr camera_group_;
   rclcpp::Subscription<Image>::SharedPtr camera_;
@@ -202,8 +239,16 @@ class VisionNode final : public rclcpp::Node {
     cv::putText(image, label, origin, cv::FONT_HERSHEY_SIMPLEX, 0.85, green, 2, cv::LINE_AA);
   }
 
+  void output_frame(const Image::ConstSharedPtr &frame) {
+    if (show_camera_) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      preview_frame_ = frame;
+    }
+    if (annotated_->get_subscription_count() > 0) annotated_->publish(*frame);
+  }
+
   void publish_live_frame(const Image::ConstSharedPtr &frame) {
-    if (annotated_->get_subscription_count() == 0) return;
+    if (!show_camera_ && annotated_->get_subscription_count() == 0) return;
     {
       std::lock_guard<std::mutex> lock(track_mutex_);
       if (track_) {
@@ -213,7 +258,7 @@ class VisionNode final : public rclcpp::Node {
               track_->frame_size == source->image.size() && update_track(source->image)) {
             cv_bridge::CvImage rendered(frame->header, "bgr8", source->image.clone());
             draw_track(rendered.image, *track_);
-            annotated_->publish(*rendered.toImageMsg());
+            output_frame(rendered.toImageMsg());
             return;
           }
         } catch (const std::exception &e) {
@@ -222,7 +267,7 @@ class VisionNode final : public rclcpp::Node {
         track_.reset();
       }
     }
-    annotated_->publish(*frame);
+    output_frame(frame);
   }
 
   void locate(const Locate::Request &req, Locate::Response &res) {
@@ -274,7 +319,7 @@ int main(int argc, char **argv) {
     rclcpp::executors::MultiThreadedExecutor executor(rclcpp::ExecutorOptions(), 2);
     executor.add_node(node);
     py::gil_scoped_release release;
-    executor.spin();
+    node->run(executor);
   } catch (const std::exception &e) {
     std::cerr << e.what() << std::endl;
     status = 1;

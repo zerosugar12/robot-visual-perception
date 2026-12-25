@@ -29,7 +29,7 @@ def generate_launch_description():
             ])
         ]),
         launch_arguments={
-            "map": os.path.join(nav_pkg, 'map', 'apartment.yaml'),
+            "map": os.path.join(nav_pkg, 'map', 'house.yaml'),
             "params_file": os.path.join(nav_pkg, 'config', 'navigation.yaml'),
             "use_sim_time": 'true',
         }.items()

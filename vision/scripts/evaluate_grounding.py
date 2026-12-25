@@ -101,12 +101,7 @@ class Evaluator:
         return entry
 
     def method_boxes(self, frame_id, query, method):
-        """Run one grounding method for a single text query.
-
-        Returns (boxes, latency_seconds). Prompt/caption caches are per evaluation
-        frame; latency uses measured original generation times so cached replay
-        does not make the ablation latency artificially zero.
-        """
+        """Run one query and sum the original prompt and caption times."""
         prompts = METHOD_INFO[method][1]
         entry = self.bundle(frame_id, query, prompts)
         rgb = self.images[frame_id]
@@ -118,7 +113,7 @@ class Evaluator:
         def verify(candidates, normalize=True):
             unique = list(dict.fromkeys(box for _, box in candidates))
             verified = self.detector.verify(
-                rgb, candidates, query, normalize=normalize,
+                rgb, candidates, normalize=normalize,
                 caption_cache=cap_cache, caption_costs=cap_costs,
             )
             caption_time = sum(cap_costs.get(box, 0.0) for box in unique)
@@ -532,7 +527,6 @@ def write_report(metrics, output_dir):
         "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for object_id, m in metrics["methods"][prod]["by_object"].items():
-        meta = metrics["objects"].get(object_id, {})
         query_object = None
         # Object metadata keyed by label id; use first matching object entry.
         for value in metrics["objects"].values():
@@ -547,8 +541,6 @@ def write_report(metrics, output_dir):
             f"{num(m['median_3d_error_m'])} m |"
         )
 
-    relation_rows = [r for r in metrics["methods"][prod]["failures"]
-                     if r["query_type"] == "relation"]
     lines += [
         "",
         "## Spatial-relation queries",

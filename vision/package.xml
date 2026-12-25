@@ -12,10 +12,20 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <depend>rclcpp</depend>
+  <depend>cv_bridge</depend>
+  <depend>libopencv-dev</depend>
   <depend>python3-dev</depend>
   <build_depend>pybind11-dev</build_depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>boost</depend>
+  <depend>message_filters</depend>
+  <depend>nav2_msgs</depend>
+  <depend>rclcpp_action</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>yaml-cpp</depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>python3-pil</exec_depend>

@@ -1,4 +1,4 @@
-"""Download the native Transformers conversion of Florence-2-base-ft."""
+"""Download Florence-2 weights."""
 from pathlib import Path
 
 import yaml

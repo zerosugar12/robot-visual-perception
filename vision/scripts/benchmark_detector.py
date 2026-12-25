@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark Florence-2 detection latency and results on one RGB image."""
+"""Benchmark Florence-2 on one image."""
 import argparse
 import json
 from base64 import b64encode

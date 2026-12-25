@@ -24,7 +24,8 @@
   <exec_depend>description</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>rviz2</exec_depend>
-  <exec_depend>rviz_rendering</exec_depend>
+  <exec_depend>navigation</exec_depend>
+  <exec_depend>vision</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

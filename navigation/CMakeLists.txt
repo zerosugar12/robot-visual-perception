@@ -12,6 +12,8 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS scripts/rviz_shader_fix DESTINATION share/${PROJECT_NAME}/scripts)
+
 ament_environment_hooks("env_hooks/cyclonedds.sh")
 
 ament_package()

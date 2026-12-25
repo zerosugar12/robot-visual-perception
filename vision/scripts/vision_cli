@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive or single-question client for the AthomeSim Vision service."""
+"""Query the Vision service."""
 
 import sys
 
@@ -16,7 +16,7 @@ def main():
     if not client.wait_for_service(timeout_sec=30):
         sys.exit('Service unavailable. Run ros2 launch vision vision.launch.py')
     if not once:
-        print('Florence-2 | Enter a target or "What do you see?". Type exit to quit.')
+        print('Enter a target, "What do you see?", or "exit".')
     while rclpy.ok():
         question = once or input('You: ').strip()
         if question.lower() in ('exit', 'quit'):

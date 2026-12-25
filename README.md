@@ -1,10 +1,10 @@
-# Finding Object — Florence-2 Zero-Shot Visual Grounding
+# Finding Objects — Florence-2 Zero-Shot Visual Grounding
 
 ## Setup
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-rosdep install --from-paths description gazebo navigation vision tasks --ignore-src -r -y
+rosdep install --from-paths description gazebo navigation vision --ignore-src -r -y
 python3 -m venv --system-site-packages .venv-vision
 touch .venv-vision/COLCON_IGNORE
 .venv-vision/bin/python -m pip install -r vision/requirements.txt
@@ -12,29 +12,25 @@ touch .venv-vision/COLCON_IGNORE
 colcon build --symlink-install
 ```
 
-## Jalankan finding object (Gazebo + RViz)
-
-**Terminal 1** — Gazebo, RViz, Nav2, dan Vision:
+## Terminal 1
 
 ```bash
 source install/setup.bash
-ros2 launch tasks tasks.launch.py
+ros2 launch gazebo gazebo.launch.py
 ```
 
-Sembunyikan jendela kamera: `ros2 launch tasks tasks.launch.py show_camera:=false`.
+## Terminal 2
 
-**Terminal 2** — setelah Nav2 & Vision siap, jalankan pencarian objek:
+Once Nav2 and Vision are ready, run one of the search commands.
 
 ```bash
 source install/setup.bash
-ros2 run tasks tasks_node --text "Find a red can."
-ros2 run tasks tasks_node --text "Find a mug."
-ros2 run tasks tasks_node --text "Find a bottle on the table."
-```
-
-Tanpa simulasi (topik RGB-D dari kamera/lain):
-
-```bash
-ros2 launch vision vision.launch.py
-ros2 run vision vision_cli "Find a red can."
+ros2 run vision find_object --text "Find a red can."
+ros2 run vision find_object --text "Find a blue can."
+ros2 run vision find_object --text "Find a mug."
+ros2 run vision find_object --text "Find a water bottle."
+ros2 run vision find_object --text "Find an apple."
+ros2 run vision find_object --text "Find a remote control."
+ros2 run vision find_object --text "Find a book."
+ros2 run vision find_object --text "Find a tissue box."
 ```

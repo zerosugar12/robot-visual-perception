@@ -4,14 +4,16 @@ from shlex import quote
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable, TimerAction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (
-    Command, EnvironmentVariable, IfElseSubstitution, LaunchConfiguration, PathJoinSubstitution,
+    AndSubstitution, Command, EnvironmentVariable, IfElseSubstitution, LaunchConfiguration,
+    NotSubstitution, PathJoinSubstitution,
 )
 
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 from launch_ros.parameter_descriptions import ParameterValue
 
 SPAWN_X = '-2.5'
@@ -23,6 +25,9 @@ SPAWN_YAW = '0.0'
 def generate_launch_description():
     gazebo_pkg = get_package_share_directory('gazebo')
     desc_pkg = get_package_share_directory('description')
+    nav_pkg = get_package_share_directory('navigation')
+    demo = LaunchConfiguration('demo')
+    show_rviz = LaunchConfiguration('rviz')
 
     controllers_file = os.path.join(gazebo_pkg, 'config', 'controllers.yaml')
     xacro_file = os.path.join(desc_pkg, 'urdf', 'athomesim_robot.urdf.xacro')
@@ -85,15 +90,28 @@ def generate_launch_description():
     rviz2 = Node(
         package='rviz2',
         executable='rviz2',
-        prefix=[quote(os.path.join(gazebo_pkg, 'scripts', 'rviz_shader_fix'))],
+        prefix=[quote(os.path.join(nav_pkg, 'scripts', 'rviz_shader_fix'))],
         name='rviz2',
         output='screen',
         arguments=['-d', os.path.join(gazebo_pkg, 'rviz', 'odom.rviz')],
         parameters=[{'use_sim_time': True}],
-        condition=IfCondition(LaunchConfiguration('rviz')),
+        condition=IfCondition(AndSubstitution(NotSubstitution(demo), show_rviz)),
     )
 
-    # Hindari warning libEGL Mesa saat memilih driver NVIDIA untuk render sensor.
+    nav2 = TimerAction(
+        period=5.0,
+        condition=IfCondition(demo),
+        actions=[IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(os.path.join(nav_pkg, 'launch', 'navigation.launch.py')),
+            launch_arguments={'rviz': show_rviz}.items())],
+    )
+    vision = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([FindPackageShare('vision'), 'launch', 'vision.launch.py'])),
+        condition=IfCondition(demo),
+    )
+
+    # Use NVIDIA EGL when available.
     egl_env = []
     nvidia_egl = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json'
     if (not os.environ.get('__EGL_VENDOR_LIBRARY_FILENAMES')
@@ -106,13 +124,16 @@ def generate_launch_description():
             'RMW_IMPLEMENTATION',
             EnvironmentVariable('RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')),
         DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument('demo', default_value='true',
+                              description='Start Nav2 and Florence-2 with the simulator'),
         DeclareLaunchArgument('evaluation_camera', default_value='false',
-                              description='Publish visible 2D ground-truth boxes for evaluation'),
+                              description='Publish ground-truth boxes'),
         DeclareLaunchArgument('show_camera', default_value=IfElseSubstitution(
             LaunchConfiguration('headless'), if_value='false', else_value='true'),
-            description='Show the raw RGB camera in an OpenCV window'),
-        DeclareLaunchArgument('rviz', default_value='true',
-                              description='Launch debug odom RViz (set false when included from navigation.launch)'),
+            description='Show the Robot POV window'),
+        DeclareLaunchArgument('rviz', default_value=IfElseSubstitution(
+            LaunchConfiguration('headless'), if_value='false', else_value='true'),
+            description='Show navigation or odometry in RViz'),
         *egl_env,
         SetEnvironmentVariable(
             name='GZ_SIM_RESOURCE_PATH',
@@ -130,4 +151,6 @@ def generate_launch_description():
              condition=IfCondition(LaunchConfiguration('show_camera'))),
         controllers,
         rviz2,
+        nav2,
+        vision,
     ])

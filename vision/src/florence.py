@@ -1,4 +1,4 @@
-"""Offline Florence-2 inference. Boxes are xyxy pixels in the original RGB frame."""
+"""Florence-2 grounding in RGB pixel coordinates."""
 from pathlib import Path
 import re
 import time
@@ -46,13 +46,13 @@ class Florence:
             ids = self.model.generate(**inputs.to(self.device, self.dtype), do_sample=False,
                                       max_new_tokens=SPEC['max_new_tokens'])
         raw = self.processor.batch_decode(ids, skip_special_tokens=False)[0]
-        # Slow tokenizers may separate adjacent coordinate tokens with spaces.
+        # Join coordinate tokens before parsing.
         raw = re.sub(r"\s+(?=<loc_)", "", raw)
         return self.processor.post_process_generation(raw, task=task, image_size=image.size)[task]
 
     def candidates(self, rgb, query, prompt=GROUND):
         """Raw prompt proposals without caption verification."""
-        result = self.generate(rgb, prompt, query) if query else self.generate(rgb, prompt)
+        result = self.generate(rgb, prompt, query)
         labels = result.get('labels', result.get('bboxes_labels', []))
         h, w = rgb.shape[:2]
         regions = []
@@ -64,11 +64,7 @@ class Florence:
         return regions
 
     def captions(self, rgb, boxes, caption_cache=None, caption_costs=None):
-        """Fetch ``<CAPTION>`` results for unique candidate boxes.
-
-        A cache entry also stores the original generation cost so evaluation can
-        estimate per-query latency when the same crop is checked again.
-        """
+        """Cache crop captions and their generation times."""
         for box in boxes:
             if caption_cache is not None and box in caption_cache:
                 continue
@@ -83,17 +79,14 @@ class Florence:
                 if caption_costs is not None:
                     caption_costs[box] = elapsed
 
-    def verify(self, rgb, candidates, query, normalize=True, caption_cache=None,
+    def verify(self, rgb, candidates, normalize=True, caption_cache=None,
                caption_costs=None):
-        """Keep proposals whose independent crop caption contains the query terms."""
+        """Keep boxes whose crop caption matches the label."""
         boxes = list(dict.fromkeys(box for _, box in candidates))
         cache = caption_cache if caption_cache is not None else {}
         self.captions(rgb, boxes, cache, caption_costs)
-        kept = []
-        for name, box in candidates:
-            if self.matches(name, cache[box], normalize=normalize):
-                kept.append((name, box))
-        return kept
+        return [(name, box) for name, box in candidates
+                if self.matches(name, cache[box], normalize=normalize)]
 
     @staticmethod
     def _box_iou(a, b):
@@ -113,11 +106,7 @@ class Florence:
 
     def boxes(self, rgb, query='', method='verified', proposals=None, caption_cache=None,
               caption_costs=None):
-        """Return ``(query_label, xyxy)`` boxes.
-
-        ``method`` selects the grounding/verification ablation used in evaluation.
-        The production default is caption-verified open-vocabulary detection.
-        """
+        """Return (label, xyxy) pairs. Default: verify with crop captions."""
         if method not in METHODS:
             raise ValueError(f'Unknown method {method!r}; choose from {METHODS}')
         if not query:
@@ -129,23 +118,15 @@ class Florence:
         if 'phrase' not in proposals and method in ('phrase', 'phrase_verified',
                                                     'consensus', 'consensus_verified'):
             proposals['phrase'] = self.candidates(rgb, query, PHRASE)
-        if method == 'raw':
-            return proposals['open']
-        if method == 'strict':
-            return self.verify(rgb, proposals['open'], query, normalize=False,
-                               caption_cache=caption_cache, caption_costs=caption_costs)
-        if method == 'verified':
-            return self.verify(rgb, proposals['open'], query, normalize=True,
-                               caption_cache=caption_cache, caption_costs=caption_costs)
-        if method == 'phrase':
-            return proposals['phrase']
-        if method == 'phrase_verified':
-            return self.verify(rgb, proposals['phrase'], query, normalize=True,
-                               caption_cache=caption_cache, caption_costs=caption_costs)
-        agreed = self.consensus(proposals['open'], proposals['phrase'])
-        if method == 'consensus':
-            return agreed
-        return self.verify(rgb, agreed, query, normalize=True,
+        if method.startswith('phrase'):
+            boxes = proposals['phrase']
+        elif method.startswith('consensus'):
+            boxes = self.consensus(proposals['open'], proposals['phrase'])
+        else:
+            boxes = proposals['open']
+        if method in ('raw', 'phrase', 'consensus'):
+            return boxes
+        return self.verify(rgb, boxes, normalize=method != 'strict',
                            caption_cache=caption_cache, caption_costs=caption_costs)
 
     @staticmethod
@@ -170,7 +151,6 @@ class Florence:
         return bool(target) and target <= cls._tokens(caption, normalize=normalize)
 
     def ask_rgb(self, rgb, question):
-        # Florence-2 supports captioning and grounding, not arbitrary visual QA.
         text = question.strip().rstrip('?.')
         if re.fullmatch(r'(what do you see|describe(?: the)? (?:image|scene)|caption)', text, re.I):
             return self.generate(rgb, '<DETAILED_CAPTION>')

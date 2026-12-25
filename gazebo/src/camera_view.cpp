@@ -12,14 +12,18 @@ int main(int argc, char **argv) {
   constexpr auto title = "Robot POV";
   cv::namedWindow(title, cv::WINDOW_NORMAL | cv::WINDOW_KEEPRATIO);
   cv::resizeWindow(title, 480, 480);
-  auto sub = node->create_subscription<Image>(
-      "/camera/image", rclcpp::SensorDataQoS().keep_last(1),
-      [&](Image::ConstSharedPtr frame) {
-        try {
-          cv::imshow(title, cv_bridge::toCvShare(frame, "bgr8")->image);
-        } catch (const cv_bridge::Exception &e) {
-          RCLCPP_WARN_THROTTLE(node->get_logger(), *node->get_clock(), 5000, "%s", e.what());
-        }
+  auto display = [&](const Image::ConstSharedPtr &frame) {
+    try {
+      cv::imshow(title, cv_bridge::toCvShare(frame, "bgr8")->image);
+    } catch (const cv_bridge::Exception &e) {
+      RCLCPP_WARN_THROTTLE(node->get_logger(), *node->get_clock(), 5000, "%s", e.what());
+    }
+  };
+  const auto qos = rclcpp::SensorDataQoS().keep_last(1);
+  auto overlay = node->create_subscription<Image>("/vision/annotated_image", qos, display);
+  auto live = node->create_subscription<Image>(
+      "/camera/image", qos, [&](Image::ConstSharedPtr frame) {
+        if (overlay->get_publisher_count() == 0) display(frame);
       });
   rclcpp::executors::SingleThreadedExecutor executor;
   executor.add_node(node);

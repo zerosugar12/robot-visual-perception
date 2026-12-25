@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -14,6 +15,8 @@
 #include <vision/srv/ask_image.hpp>
 #include <vision/srv/locate.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <cv_bridge/cv_bridge.hpp>
+#include <opencv2/imgproc.hpp>
 
 #include <condition_variable>
 #include <cstdlib>
@@ -28,7 +31,7 @@ using vision::strip;
 using Image = sensor_msgs::msg::Image;
 using Clock = std::chrono::steady_clock;
 
-// Own the bytes even when inference retains a crop after the ROS callback.
+// Copy bytes for Python.
 py::bytes image_bytes(const Image &image, size_t bytes_per_pixel) {
   if (!image.width || !image.height || image.step < image.width * bytes_per_pixel ||
       image.data.size() != static_cast<size_t>(image.height) * image.step)
@@ -55,7 +58,7 @@ py::object depth_array(const Locate::Request &request) {
       rgb.height != depth.height || rgb.height != info.height ||
       !(info.k[0] > 0 && info.k[4] > 0) ||
       !std::all_of(info.k.begin(), info.k.end(), [](double x) { return std::isfinite(x); }))
-    throw std::invalid_argument("Expected registered RGB-D with 32FC1 depth and matching intrinsics");
+    throw std::invalid_argument("Use aligned RGB-D, 32FC1 depth, and camera intrinsics");
   return py::module_::import("numpy").attr("ndarray")(
       py::make_tuple(depth.height, depth.width), "<f4", image_bytes(depth, 4), 0, py::make_tuple(depth.step, 4));
 }
@@ -70,16 +73,20 @@ class VisionNode final : public rclcpp::Node {
     runtime_ = py::module_::import("vision.florence").attr("Florence")(model, edge);
     locate_fn_ = py::module_::import("vision.pipeline").attr("locate");
 
-    // The default service group serializes inference. Camera callbacks stay independent.
+    // Keep camera callbacks separate from inference.
     camera_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
     rclcpp::SubscriptionOptions options;
     options.callback_group = camera_group_;
+    annotated_ = create_publisher<Image>("/vision/annotated_image", rclcpp::SensorDataQoS().keep_last(1));
     camera_ = create_subscription<Image>("image", rclcpp::SensorDataQoS().keep_last(1),
         [this](Image::ConstSharedPtr frame) {
-          std::lock_guard<std::mutex> lock(mutex_);
-          latest_ = frame;
-          received_ = Clock::now();
+          {
+            std::lock_guard<std::mutex> lock(mutex_);
+            latest_ = frame;
+            received_ = Clock::now();
+          }
           frames_.notify_one();
+          publish_live_frame(frame);
         }, options);
     ask_ = create_service<Ask>("/vision/ask",
         [this](Ask::Request::SharedPtr req, Ask::Response::SharedPtr res) {
@@ -104,9 +111,20 @@ class VisionNode final : public rclcpp::Node {
   Clock::time_point received_;
   rclcpp::CallbackGroup::SharedPtr camera_group_;
   rclcpp::Subscription<Image>::SharedPtr camera_;
+  rclcpp::Publisher<Image>::SharedPtr annotated_;
   rclcpp::Service<Ask>::SharedPtr ask_;
   rclcpp::Service<AskImage>::SharedPtr ask_image_;
   rclcpp::Service<Locate>::SharedPtr locate_;
+
+  struct Track {
+    cv::Mat appearance;
+    cv::Rect box;
+    cv::Size frame_size;
+    std::string frame_id;
+    std::string label;
+  };
+  std::mutex track_mutex_;
+  std::optional<Track> track_;
 
   template<class Response>
   void answer(const std::string &text, const Image *image, Response &res) {
@@ -121,7 +139,7 @@ class VisionNode final : public rclcpp::Node {
     if (!image) {
       std::unique_lock<std::mutex> lock(mutex_);
       if (!frames_.wait_for(lock, 5s, [&] { return latest_ && Clock::now() - received_ <= 3s; })) {
-        res.answer = "No recent RGB frame. Check the camera topic.";
+        res.answer = "No recent RGB frame.";
         return;
       }
       snapshot = latest_;
@@ -131,11 +149,80 @@ class VisionNode final : public rclcpp::Node {
     try {
       res.answer = runtime_.attr("ask_rgb")(rgb_array(*image), question).cast<std::string>();
       res.success = !res.answer.empty();
-      if (!res.success) res.answer = "The model returned an empty answer.";
+      if (!res.success) res.answer = "Empty model answer.";
     } catch (const std::exception &e) {
       res.answer = std::string("Vision failed: ") + e.what();
       RCLCPP_ERROR(get_logger(), "%s", e.what());
     }
+  }
+
+  void start_track(const Image &frame, const Locate::Response &res, const std::string &target) {
+    try {
+      auto source = cv_bridge::toCvCopy(frame, "bgr8");
+      const auto size = source->image.size();
+      const auto box = cv::Rect(res.box[0], res.box[1], res.box[2], res.box[3]) &
+                       cv::Rect(0, 0, size.width, size.height);
+      if (box.empty()) return;
+      std::lock_guard<std::mutex> lock(track_mutex_);
+      track_ = Track{source->image(box).clone(), box, size, frame.header.frame_id, target};
+    } catch (const std::exception &e) {
+      RCLCPP_WARN(get_logger(), "Tracking start failed: %s", e.what());
+    }
+  }
+
+  // Match the original crop near its last position.
+  bool update_track(const cv::Mat &image) {
+    auto &track = *track_;
+    const int margin = std::max({track.box.width, track.box.height, 24});
+    const auto search = cv::Rect(track.box.x - margin, track.box.y - margin,
+                                 track.box.width + 2 * margin, track.box.height + 2 * margin) &
+                        cv::Rect(0, 0, image.cols, image.rows);
+    cv::Mat scores;
+    cv::matchTemplate(image(search), track.appearance, scores, cv::TM_SQDIFF_NORMED);
+    double difference;
+    cv::Point offset;
+    cv::minMaxLoc(scores, &difference, nullptr, &offset);
+    if (!(difference <= 0.12)) return false;
+    track.box.x = search.x + offset.x;
+    track.box.y = search.y + offset.y;
+    return true;
+  }
+
+  static void draw_track(cv::Mat &image, const Track &track) {
+    const auto &box = track.box;
+    const auto &label = track.label;
+    const cv::Scalar green(35, 220, 35);
+    cv::rectangle(image, box, green, 4, cv::LINE_AA);
+    const auto text_size = cv::getTextSize(label, cv::FONT_HERSHEY_SIMPLEX, 0.85, 2, nullptr);
+    const cv::Point origin{
+        std::min(box.x + 4, std::max(0, image.cols - text_size.width - 4)),
+        box.y >= text_size.height + 10 ? box.y - 7
+                                      : std::min(image.rows - 1, box.y + text_size.height + 8)};
+    cv::putText(image, label, origin, cv::FONT_HERSHEY_SIMPLEX, 0.85, cv::Scalar(), 5, cv::LINE_AA);
+    cv::putText(image, label, origin, cv::FONT_HERSHEY_SIMPLEX, 0.85, green, 2, cv::LINE_AA);
+  }
+
+  void publish_live_frame(const Image::ConstSharedPtr &frame) {
+    if (annotated_->get_subscription_count() == 0) return;
+    {
+      std::lock_guard<std::mutex> lock(track_mutex_);
+      if (track_) {
+        try {
+          auto source = cv_bridge::toCvShare(frame, "bgr8");
+          if (track_->frame_id == frame->header.frame_id &&
+              track_->frame_size == source->image.size() && update_track(source->image)) {
+            cv_bridge::CvImage rendered(frame->header, "bgr8", source->image.clone());
+            draw_track(rendered.image, *track_);
+            annotated_->publish(*rendered.toImageMsg());
+            return;
+          }
+        } catch (const std::exception &e) {
+          RCLCPP_WARN(get_logger(), "Tracking update failed: %s", e.what());
+        }
+        track_.reset();
+      }
+    }
+    annotated_->publish(*frame);
   }
 
   void locate(const Locate::Request &req, Locate::Response &res) {
@@ -143,6 +230,10 @@ class VisionNode final : public rclcpp::Node {
     try {
       auto target = strip(req.target);
       if (target.empty()) throw std::invalid_argument("Specify a target");
+      {
+        std::lock_guard<std::mutex> lock(track_mutex_);
+        track_.reset();
+      }
       auto image = rgb_array(req.image);
       auto result = locate_fn_(runtime_, image, depth_array(req), req.info.k, target,
                                req.references, req.relation, req.selector).cast<py::tuple>();
@@ -159,6 +250,7 @@ class VisionNode final : public rclcpp::Node {
         res.point = region.attr("point").cast<decltype(res.point)>();
         res.box = region.attr("box").cast<decltype(res.box)>();
         res.found = true;
+        start_track(req.image, res, target);
       }
       res.success = true;
     } catch (const std::exception &e) {
@@ -170,7 +262,7 @@ class VisionNode final : public rclcpp::Node {
 }  // namespace
 
 int main(int argc, char **argv) {
-  // Model downloads are handled separately by scripts/download_models.py.
+  // Load local weights.
   setenv("HF_HUB_OFFLINE", "1", 0);
   rclcpp::init(argc, argv);
   const char *python = std::getenv("ATHOMESIM_PYTHON");

@@ -1,4 +1,4 @@
-// Native pipeline shared by the ROS process and offline Python experiments.
+// RGB-D grounding for ROS and offline evaluation.
 #include <pybind11/pybind11.h>
 
 #include <pybind11/stl.h>
@@ -9,9 +9,7 @@
 #include <cstring>
 #include <map>
 #include <optional>
-#include <stdexcept>
 #include <string>
-#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -98,7 +96,7 @@ py::tuple locate(py::object model, py::object image, py::buffer depth, const std
                  const string &target, const Terms &references, const string &relation,
                  const string &selector) {
   if (references.size() != (relation.empty() ? 0u : relation == "between" ? 2u : 1u))
-    throw py::value_error("Check the number of reference objects");
+    throw py::value_error("Wrong number of references");
   auto detect = [&](const string &query) {
     std::vector<Region> regions;
     for (const auto &[label, box] : model.attr("boxes")(image, query).cast<Detections>()) {

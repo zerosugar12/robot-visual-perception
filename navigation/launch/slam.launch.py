@@ -1,4 +1,4 @@
-"""AthomeSim + SLAM di apartment (tanpa argumen).
+"""SLAM untuk robot simulasi. Jalankan gazebo.launch.py demo:=false rviz:=false terlebih dahulu.
 
     ros2 launch navigation slam.launch.py
 
@@ -19,14 +19,6 @@ from launch_ros.actions import Node
 def generate_launch_description():
     nav_pkg = get_package_share_directory('navigation')
 
-    gazebo = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([
-            PathJoinSubstitution([
-                get_package_share_directory('gazebo'), 'launch', 'gazebo.launch.py'
-            ])
-        ])
-    )
-
     slam = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             PathJoinSubstitution([
@@ -42,7 +34,7 @@ def generate_launch_description():
     rviz2 = Node(
         package='rviz2',
         executable='rviz2',
-        prefix=[quote(os.path.join(get_package_share_directory('gazebo'), 'scripts', 'rviz_shader_fix'))],
+        prefix=[quote(os.path.join(nav_pkg, 'scripts', 'rviz_shader_fix'))],
         name='rviz2',
         output='screen',
         arguments=['-d', os.path.join(nav_pkg, 'rviz', 'navigation.rviz')],
@@ -53,7 +45,6 @@ def generate_launch_description():
     ld.add_action(SetEnvironmentVariable(
         'RMW_IMPLEMENTATION',
         EnvironmentVariable('RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')))
-    ld.add_action(gazebo)
     ld.add_action(slam)
     ld.add_action(rviz2)
     return ld

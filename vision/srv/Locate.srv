@@ -11,6 +11,6 @@ string error
 bool found
 float64[3] point
 int32[4] box
-# All projected observations in the optical frame, even when target is absent.
+# Scene objects in the camera optical frame.
 string[] labels
 geometry_msgs/Point[] positions

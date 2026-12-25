@@ -6,12 +6,12 @@
 - `<OPEN_VOCABULARY_DETECTION>` proposes boxes for each user-specified target and reference.
 - `<CAPTION>` describes each crop independently. The query words must occur in the caption. This conservative check can miss synonyms and attributes.
 - `<CAPTION_TO_PHRASE_GROUNDING>` proposes boxes using the phrase-grounding prompt variant.
-- The RGB-D pipeline ([pipeline.cpp](src/pipeline.cpp)) projects the median central depth through camera intrinsics and applies 2D/depth checks for spatial relations and candidate selection.
+- The RGB-D pipeline ([visual_grounding.cpp](src/visual_grounding.cpp)) projects the median central depth through camera intrinsics and applies 2D/depth checks for spatial relations and candidate selection.
 - Ground truth is used only by [evaluate_grounding.py](scripts/evaluate_grounding.py) for scoring; it never enters prompts or inference.
 
 ## Method modes
 
-Implemented in [florence.py](src/florence.py): `raw`, `strict`, `verified`, `phrase`, `phrase_verified`, `consensus`, `consensus_verified`. The ROS node uses `verified` by default. The final evaluation reports `raw`, `verified`, and `phrase`; the remaining modes are available as ablation options.
+Implemented in [florence_inference.py](src/florence_inference.py): `raw`, `strict`, `verified`, `phrase`, `phrase_verified`, `consensus`, `consensus_verified`. The ROS node uses `verified` by default. The final evaluation reports `raw`, `verified`, and `phrase`; the remaining modes are available as ablation options.
 
 ## Offline evaluation results (Gazebo RGB-D v1)
 

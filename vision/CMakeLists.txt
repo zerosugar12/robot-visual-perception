@@ -40,7 +40,7 @@ foreach(dependency IN LISTS search_dependencies)
   find_package(${dependency} REQUIRED)
 endforeach()
 
-add_executable(find_object src/find_object.cpp)
+add_executable(find_object src/object_finder.cpp)
 target_compile_features(find_object PRIVATE cxx_std_17)
 target_include_directories(find_object PRIVATE include)
 ament_target_dependencies(find_object rclcpp sensor_msgs geometry_msgs ${search_dependencies})
@@ -48,7 +48,7 @@ target_link_libraries(find_object Boost::program_options yaml-cpp "${vision_type
 install(TARGETS find_object DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 
-pybind11_add_module(pipeline MODULE NO_EXTRAS src/pipeline.cpp)
+pybind11_add_module(pipeline MODULE NO_EXTRAS src/visual_grounding.cpp)
 target_compile_features(pipeline PRIVATE cxx_std_17)
 target_include_directories(pipeline PRIVATE include)
 install(TARGETS pipeline LIBRARY DESTINATION ${PYTHON_INSTALL_DIR}/vision)
@@ -58,7 +58,7 @@ install(DIRECTORY include/ DESTINATION include)
 # The rosidl generator already installs the vision Python package;
 # add the node modules next to the generated srv interfaces.
 install(FILES
-  src/florence.py
+  src/florence_inference.py
   DESTINATION ${PYTHON_INSTALL_DIR}/vision
 )
 

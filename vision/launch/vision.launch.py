@@ -3,7 +3,7 @@ from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-from vision.florence import CONFIG, DEFAULTS
+from vision.florence_inference import CONFIG, DEFAULTS
 
 
 def generate_launch_description():

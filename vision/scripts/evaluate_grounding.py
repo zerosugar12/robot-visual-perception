@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 from vision import pipeline
-from vision.florence import Florence, GROUND, PHRASE
+from vision.florence_inference import Florence, GROUND, PHRASE
 
 METHOD_INFO = {
     "raw": ("Open-vocabulary raw", (GROUND,)),

@@ -12,7 +12,7 @@ from time import perf_counter
 import numpy as np
 from PIL import Image, ImageDraw
 
-from vision.florence import Florence
+from vision.florence_inference import Florence
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image", type=Path, required=True)

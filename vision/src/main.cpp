@@ -66,11 +66,11 @@ py::object depth_array(const Locate::Request &request) {
 class VisionNode final : public rclcpp::Node {
  public:
   VisionNode() : Node("vision") {
-    auto defaults = py::module_::import("vision.florence").attr("DEFAULTS").cast<py::dict>();
+    auto defaults = py::module_::import("vision.florence_inference").attr("DEFAULTS").cast<py::dict>();
     auto model = declare_parameter("model", defaults["model"].cast<std::string>());
     auto edge = declare_parameter("image_size", defaults["image_size"].cast<int>());
     RCLCPP_INFO(get_logger(), "Loading Florence-2 from %s", model.c_str());
-    runtime_ = py::module_::import("vision.florence").attr("Florence")(model, edge);
+    runtime_ = py::module_::import("vision.florence_inference").attr("Florence")(model, edge);
     locate_fn_ = py::module_::import("vision.pipeline").attr("locate");
 
     // Keep camera callbacks separate from inference.

@@ -13,3 +13,10 @@ __pycache__/
 
 # Evaluation reports
 reports/
+
+# Local README
+/README.md
+
+# TF2 frame diagrams
+/frames_*.gv
+/frames_*.pdf

@@ -11,8 +11,8 @@ log/
 __pycache__/
 *.py[cod]
 
-# Evaluation reports
-reports/
+# Generated evaluation outputs
+/vision/evaluation/results/
 
 # Local README
 /README.md

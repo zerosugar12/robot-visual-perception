@@ -17,7 +17,8 @@ from vision.florence_inference import Florence
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image", type=Path, required=True)
 parser.add_argument("--query", required=True)
-parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--output", type=Path,
+                    default=Path(__file__).resolve().parent / "results" / "benchmark")
 parser.add_argument("--repeats", type=int, default=5)
 parser.add_argument("--warmup", type=int, default=1)
 args = parser.parse_args()
@@ -62,6 +63,7 @@ annotated.save(buffer, format="PNG")
 image = b64encode(buffer.getvalue()).decode("ascii")
 
 args.output.mkdir(parents=True, exist_ok=True)
+annotated.save(args.output / "detections.png")
 (args.output / "benchmark.json").write_text(json.dumps(benchmark, indent=2))
 (args.output / "report.html").write_text(f"""<!doctype html>
 <meta charset="utf-8"><title>Florence-2 benchmark</title>

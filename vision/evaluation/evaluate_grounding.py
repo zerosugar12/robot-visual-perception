@@ -3,7 +3,7 @@
 
 The script is offline: it reads the captured RGB-D frames and annotations, runs
 each grounding method with shared prompt/caption caches, and writes metrics,
-per-query predictions, and a Markdown report.
+per-query predictions, a report, and a comparison chart.
 """
 import argparse
 import json
@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+from plot_results import plot_results
 
 from vision import pipeline
 from vision.florence_inference import Florence, GROUND, PHRASE
@@ -600,11 +602,10 @@ def write_report(metrics, output_dir):
 
 
 def main():
+    root = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path,
-                        default=Path(__file__).resolve().parents[1] / "evaluation" / "dataset_v1")
-    parser.add_argument("--output", type=Path,
-                        default=Path(__file__).resolve().parents[1] / "reports" / "evaluation_v1")
+    parser.add_argument("--dataset", type=Path, default=root / "dataset_v1")
+    parser.add_argument("--output", type=Path, default=root / "results" / "evaluation_v1")
     parser.add_argument("--methods", default=",".join(METHODS),
                         help="Comma-separated method names (default: all)")
     parser.add_argument("--limit", type=int, default=None,
@@ -622,10 +623,12 @@ def main():
     (args.output / "metrics.json").write_text(json.dumps(metrics, indent=2))
     (args.output / "predictions.json").write_text(json.dumps(all_rows, indent=2))
     write_report(metrics, args.output)
+    plot_results(metrics, args.output / "comparison.png")
 
     print(f"\nWrote {args.output / 'metrics.json'}")
     print(f"Wrote {args.output / 'predictions.json'}")
     print(f"Wrote {args.output / 'report.md'}")
+    print(f"Wrote {args.output / 'comparison.png'}")
     print("\nOverall comparison:")
     for method in methods:
         o = metrics["methods"][method]["overall"]

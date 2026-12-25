@@ -5,6 +5,7 @@
 Pose spawn (-2.5, -0.5, 0.0) sesuai AMCL initial_pose di config/navigation.yaml.
 """
 import os
+from shlex import quote
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.conditions import UnlessCondition
@@ -49,6 +50,7 @@ def generate_launch_description():
         condition=UnlessCondition(LaunchConfiguration('headless')),
         package='rviz2',
         executable='rviz2',
+        prefix=[quote(os.path.join(get_package_share_directory('gazebo'), 'scripts', 'rviz_shader_fix'))],
         name='rviz2',
         output='screen',
         arguments=['-d', os.path.join(nav_pkg, 'rviz', 'navigation.rviz')],

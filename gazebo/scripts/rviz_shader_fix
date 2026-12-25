@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Run RViz with explicit texture bindings for the Jazzy occupancy-grid shader."""
+
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+
+from ament_index_python.packages import get_package_share_directory
+
+
+def main():
+    command = sys.argv[1:]
+    # Allow the stock shader on systems without GLSL 4.20 compatibility.
+    if os.environ.get('RVP_RVIZ_SHADER_FIX') == '0':
+        os.execvp(command[0], command)
+
+    share = Path(get_package_share_directory('rviz_rendering'))
+    media = share / 'ogre_media'
+    fragment = Path('materials/glsl120/indexed_8bit_image.frag')
+    vertex = fragment.with_suffix('.vert')
+    source = (media / fragment).read_text()
+    bindings = ('uniform sampler2D eight_bit_image;', 'uniform sampler1D palette;')
+    if not source.startswith('#version 120\n') or not all(b in source for b in bindings):
+        os.execvp(command[0], command)
+
+    # OGRE validates the linked program before applying material parameters.
+    # Explicit bindings prevent both sampler types from defaulting to unit zero.
+    version = '#version 420 compatibility'
+    source = source.replace('#version 120', version, 1)
+    for unit, binding in enumerate(bindings):
+        source = source.replace(binding, f'layout(binding = {unit}) {binding}', 1)
+
+    # RViz locates its media via the ament index. Scope the patched resources to
+    # this process so the installed RViz library and system files stay intact.
+    with tempfile.TemporaryDirectory(prefix='rviz-media-') as directory:
+        prefix = Path(directory)
+        index = prefix / 'share/ament_index/resource_index/packages'
+        index.mkdir(parents=True)
+        (index / 'rviz_rendering').touch()
+        overlay = prefix / 'share/rviz_rendering/ogre_media'
+        shutil.copytree(media, overlay, copy_function=os.symlink)
+        for relative_path, shader in (
+            (fragment, source),
+            (vertex, (media / vertex).read_text().replace('#version 120', version, 1)),
+        ):
+            patched = overlay / relative_path
+            patched.unlink()
+            patched.write_text(shader)
+
+        env = os.environ.copy()
+        env['AMENT_PREFIX_PATH'] = os.pathsep.join(
+            filter(None, (directory, env.get('AMENT_PREFIX_PATH'))))
+        with subprocess.Popen(command, env=env) as rviz:
+            def forward_signal(signum, _frame):
+                if rviz.poll() is None:
+                    rviz.send_signal(signum)
+
+            signal.signal(signal.SIGINT, forward_signal)
+            signal.signal(signal.SIGTERM, forward_signal)
+            return rviz.wait()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -229,8 +229,8 @@
         <optical_frame_id>camera_optical_frame</optical_frame_id>
         <horizontal_fov>${pi/2}</horizontal_fov>
         <image>
-          <width>480</width>
-          <height>480</height>
+          <width>960</width>
+          <height>720</height>
           <format>R8G8B8</format>
         </image>
         <clip>
@@ -246,8 +246,8 @@
           <box_type>visible_2d</box_type>
           <horizontal_fov>${pi/2}</horizontal_fov>
           <image>
-            <width>480</width>
-            <height>480</height>
+            <width>960</width>
+            <height>720</height>
             <format>R8G8B8</format>
           </image>
           <clip>

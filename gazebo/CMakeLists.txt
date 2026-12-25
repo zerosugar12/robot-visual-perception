@@ -13,6 +13,7 @@ target_compile_features(camera_view PRIVATE cxx_std_17)
 ament_target_dependencies(camera_view rclcpp sensor_msgs cv_bridge)
 target_link_libraries(camera_view ${OpenCV_LIBS})
 install(TARGETS camera_view DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/rviz_shader_fix DESTINATION share/${PROJECT_NAME}/scripts)
 
 install(
   DIRECTORY

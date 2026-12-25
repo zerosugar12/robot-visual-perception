@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
   auto node = std::make_shared<rclcpp::Node>("camera_view");
   constexpr auto title = "Robot POV";
   cv::namedWindow(title, cv::WINDOW_NORMAL | cv::WINDOW_KEEPRATIO);
-  cv::resizeWindow(title, 800, 600);
+  cv::resizeWindow(title, 480, 480);
   auto sub = node->create_subscription<Image>(
       "/camera/image", rclcpp::SensorDataQoS().keep_last(1),
       [&](Image::ConstSharedPtr frame) {

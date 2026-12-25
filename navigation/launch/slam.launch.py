@@ -7,6 +7,7 @@ Simpan peta hasil SLAM sebagai map/apartment.yaml agar dipakai navigation.launch
     ros2 run nav2_map_server map_saver_cli -f <path-ke>/navigation/map/apartment
 """
 import os
+from shlex import quote
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable
@@ -41,6 +42,7 @@ def generate_launch_description():
     rviz2 = Node(
         package='rviz2',
         executable='rviz2',
+        prefix=[quote(os.path.join(get_package_share_directory('gazebo'), 'scripts', 'rviz_shader_fix'))],
         name='rviz2',
         output='screen',
         arguments=['-d', os.path.join(nav_pkg, 'rviz', 'navigation.rviz')],

@@ -8,16 +8,16 @@ find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(cv_bridge REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS imgproc highgui)
+find_package(OpenCV REQUIRED COMPONENTS highgui)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Locate.srv"
+  "srv/GroundRgb.srv"
   "srv/Ask.srv"
-  "srv/AskImage.srv"
-  DEPENDENCIES sensor_msgs geometry_msgs
+  DEPENDENCIES sensor_msgs
 )
 
 rosidl_get_typesupport_target(vision_typesupport ${PROJECT_NAME} rosidl_typesupport_cpp)
@@ -35,7 +35,7 @@ install(TARGETS vision_node DESTINATION lib/${PROJECT_NAME})
 
 find_package(Boost REQUIRED COMPONENTS program_options)
 find_package(yaml-cpp REQUIRED)
-set(search_dependencies ament_index_cpp message_filters nav2_msgs rclcpp_action tf2_geometry_msgs tf2_ros)
+set(search_dependencies ament_index_cpp message_filters nav_msgs nav2_msgs rclcpp_action tf2_geometry_msgs tf2_ros)
 foreach(dependency IN LISTS search_dependencies)
   find_package(${dependency} REQUIRED)
 endforeach()

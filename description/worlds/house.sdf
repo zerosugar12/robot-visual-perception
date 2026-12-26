@@ -1695,7 +1695,8 @@
         <label>7</label>
       </plugin>
       <static>true</static>
-      <pose>2.12 -.34 .77 0 0 -.27</pose>
+      <!-- Display the cover upright on the desk. -->
+      <pose>2.12 -.34 .86 1.570796 0 -.50</pose>
       <link name="body">
         <collision name="body_collision">
           <geometry><box><size>0.16 0.22 0.04</size></box></geometry>

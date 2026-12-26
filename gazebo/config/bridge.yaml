@@ -35,15 +35,6 @@
   lazy: true
   frame_id: camera_optical_frame
 
-- ros_topic_name: /camera/points
-  gz_topic_name: /camera/points
-  ros_type_name: sensor_msgs/msg/PointCloud2
-  gz_type_name: gz.msgs.PointCloudPacked
-  direction: GZ_TO_ROS
-  lazy: true
-  # Gazebo publishes XYZ in forward-left-up coordinates.
-  frame_id: camera_link
-
 - ros_topic_name: /camera/gt_boxes
   gz_topic_name: /camera/gt_boxes
   ros_type_name: vision_msgs/msg/Detection2DArray

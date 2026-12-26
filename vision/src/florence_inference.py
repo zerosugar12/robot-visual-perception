@@ -1,7 +1,6 @@
 """Florence-2 grounding in RGB pixel coordinates."""
 from pathlib import Path
 import re
-import time
 
 import yaml
 
@@ -14,9 +13,6 @@ CONFIG = yaml.safe_load((ROOT / 'config.yaml').read_text())
 SPEC = CONFIG['florence']
 DEFAULTS = dict(model=str(ROOT / 'models' / SPEC['path']), image_size=SPEC['image_size'])
 GROUND = '<OPEN_VOCABULARY_DETECTION>'
-PHRASE = '<CAPTION_TO_PHRASE_GROUNDING>'
-METHODS = ('raw', 'strict', 'verified', 'phrase', 'phrase_verified',
-           'consensus', 'consensus_verified')
 
 
 class Florence:
@@ -63,79 +59,36 @@ class Florence:
                 regions.append((name, (x, y, r, b)))
         return regions
 
-    def captions(self, rgb, boxes, caption_cache=None, caption_costs=None):
-        """Cache crop captions and their generation times."""
+    def captions(self, rgb, boxes):
+        """Generate captions for unique crop boxes."""
+        result = {}
         for box in boxes:
-            if caption_cache is not None and box in caption_cache:
-                continue
             x, y, r, b = box
             pad = max(r - x, b - y) // 6
             crop = rgb[max(0, y-pad):b+pad, max(0, x-pad):r+pad]
-            started = time.perf_counter()
-            caption = self.generate(crop, '<CAPTION>')
-            elapsed = time.perf_counter() - started
-            if caption_cache is not None:
-                caption_cache[box] = caption
-                if caption_costs is not None:
-                    caption_costs[box] = elapsed
+            result[box] = self.generate(crop, '<CAPTION>')
+        return result
 
-    def verify(self, rgb, candidates, normalize=True, caption_cache=None,
-               caption_costs=None):
+    def verify(self, rgb, candidates):
         """Keep boxes whose crop caption matches the label."""
         boxes = list(dict.fromkeys(box for _, box in candidates))
-        cache = caption_cache if caption_cache is not None else {}
-        self.captions(rgb, boxes, cache, caption_costs)
+        captions = self.captions(rgb, boxes)
         return [(name, box) for name, box in candidates
-                if self.matches(name, cache[box], normalize=normalize)]
+                if self.matches(name, captions[box])]
 
-    @staticmethod
-    def _box_iou(a, b):
-        x1, y1 = max(a[0], b[0]), max(a[1], b[1])
-        x2, y2 = min(a[2], b[2]), min(a[3], b[3])
-        if x2 <= x1 or y2 <= y1:
-            return 0.0
-        inter = (x2 - x1) * (y2 - y1)
-        area = lambda box: max(0, box[2] - box[0]) * max(0, box[3] - box[1])
-        return inter / (area(a) + area(b) - inter)
-
-    @classmethod
-    def consensus(cls, primary, secondary, threshold=0.4):
-        """Keep primary proposals corroborated by the alternate prompt."""
-        return [(name, box) for name, box in primary
-                if any(cls._box_iou(box, other) >= threshold for _, other in secondary)]
-
-    def boxes(self, rgb, query='', method='verified', proposals=None, caption_cache=None,
-              caption_costs=None):
-        """Return (label, xyxy) pairs. Default: verify with crop captions."""
-        if method not in METHODS:
-            raise ValueError(f'Unknown method {method!r}; choose from {METHODS}')
+    def boxes(self, rgb, query=''):
+        """Return verified (label, xyxy) pairs."""
         if not query:
             return self.candidates(rgb, '', '<OD>')
-        if proposals is None:
-            proposals = {}
-        if 'open' not in proposals:
-            proposals['open'] = self.candidates(rgb, query, GROUND)
-        if 'phrase' not in proposals and method in ('phrase', 'phrase_verified',
-                                                    'consensus', 'consensus_verified'):
-            proposals['phrase'] = self.candidates(rgb, query, PHRASE)
-        if method.startswith('phrase'):
-            boxes = proposals['phrase']
-        elif method.startswith('consensus'):
-            boxes = self.consensus(proposals['open'], proposals['phrase'])
-        else:
-            boxes = proposals['open']
-        if method in ('raw', 'phrase', 'consensus'):
-            return boxes
-        return self.verify(rgb, boxes, normalize=method != 'strict',
-                           caption_cache=caption_cache, caption_costs=caption_costs)
+        return self.verify(rgb, self.candidates(rgb, query, GROUND))
 
     @staticmethod
-    def _tokens(text, normalize=True):
+    def _tokens(text):
         tokens = set()
         for token in re.findall(r'[a-z0-9]+', text.lower()):
             if token in {'a', 'an', 'the', 'of'}:
                 continue
-            if normalize and len(token) > 3:
+            if len(token) > 3:
                 if token.endswith('ies'):
                     token = token[:-3] + 'y'
                 elif token.endswith(('ses', 'xes', 'zes', 'ches', 'shes')):
@@ -146,9 +99,9 @@ class Florence:
         return tokens
 
     @classmethod
-    def matches(cls, query, caption, normalize=True):
-        target = cls._tokens(query, normalize=normalize)
-        return bool(target) and target <= cls._tokens(caption, normalize=normalize)
+    def matches(cls, query, caption):
+        target = cls._tokens(query)
+        return bool(target) and target <= cls._tokens(caption)
 
     def ask_rgb(self, rgb, question):
         text = question.strip().rstrip('?.')

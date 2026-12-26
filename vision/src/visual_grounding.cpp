@@ -97,17 +97,24 @@ py::tuple locate(py::object model, py::object image, py::buffer depth, const std
                  const string &selector) {
   if (references.size() != (relation.empty() ? 0u : relation == "between" ? 2u : 1u))
     throw py::value_error("Wrong number of references");
-  auto detect = [&](const string &query) {
+  auto detect = [&](const string &query, size_t *detected = nullptr,
+                    size_t *projected = nullptr) {
     std::vector<Region> regions;
     for (const auto &[label, box] : model.attr("boxes")(image, query).cast<Detections>()) {
-      if (auto point = project(depth, k, box)) regions.push_back({label, box, *point});
+      if (detected) ++*detected;
+      if (auto point = project(depth, k, box)) {
+        if (projected) ++*projected;
+        regions.push_back({label, box, *point});
+      }
     }
     return regions;
   };
-  // Inventory the scene even if the requested object is absent.
-  auto inventory = detect("");
   std::map<string, std::vector<Region>> matches;
-  matches[target] = detect(target);
+  size_t target_boxes = 0, target_points = 0;
+  matches[target] = detect(target, &target_boxes, &target_points);
+  if (matches.at(target).empty())
+    return py::make_tuple(py::none(),
+                          py::str(target_boxes ? "depth_invalid" : "not_found"));
   for (const auto &ref : references)
     if (!matches.count(ref)) matches[ref] = detect(ref);
 
@@ -131,16 +138,18 @@ py::tuple locate(py::object model, py::object image, py::buffer depth, const std
   };
   const Region *best = nullptr;
   for (const auto &[query, regions] : matches) {
-    for (const auto &r : regions) {
-      const auto duplicate = std::any_of(inventory.begin(), inventory.end(), [&](const Region &o) {
-        return o.label == r.label && std::hypot(o.point[0]-r.point[0], o.point[1]-r.point[1],
-                                                o.point[2]-r.point[2]) < .06;
-      });
-      if (!duplicate) inventory.push_back(r);
-      if (query == target && consistent(r) && (!best || rank(r) < rank(*best))) best = &r;
-    }
+    if (query != target) continue;
+    for (const auto &r : regions)
+      if (consistent(r) && (!best || rank(r) < rank(*best))) best = &r;
   }
-  return py::make_tuple(best ? py::cast(*best, py::return_value_policy::copy) : py::none(), inventory);
+  if (!best) {
+    const auto reason = !target_boxes ? "not_found"
+                        : !target_points ? "depth_invalid"
+                        : !relation.empty() ? "spatial_mismatch"
+                        : "not_found";
+    return py::make_tuple(py::none(), py::str(reason));
+  }
+  return py::make_tuple(py::cast(*best, py::return_value_policy::copy), py::str(""));
 }
 }  // namespace
 
@@ -154,5 +163,7 @@ PYBIND11_MODULE(pipeline, m) {
         auto [x, y, right, bottom] = r.box;
         return Box{x, y, right-x, bottom-y};
       });
-  m.def("locate", &locate);
+  m.def("locate", &locate, py::arg("model"), py::arg("image"), py::arg("depth"),
+        py::arg("k"), py::arg("target"), py::arg("references"), py::arg("relation"),
+        py::arg("selector"));
 }

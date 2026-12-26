@@ -9,8 +9,6 @@ string selector
 bool success
 string error
 bool found
+string reason
 float64[3] point
 int32[4] box
-# Scene objects in the camera optical frame.
-string[] labels
-geometry_msgs/Point[] positions

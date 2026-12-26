@@ -112,27 +112,39 @@ controller_server:
       xy_goal_tolerance: 0.12
       yaw_goal_tolerance: 0.16
     FollowPath:
-      plugin: "dwb_core::DWBLocalPlanner"
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "dwb_core::DWBLocalPlanner"
+      angular_dist_threshold: 0.60
+      angular_disengage_threshold: 0.25
+      forward_sampling_distance: 0.35
+      rotate_to_heading_angular_vel: 0.8
+      max_angular_accel: 3.0
+      # The base is omnidirectional; align once, then let DWB strafe/track
+      # instead of spinning in place again on every replan.
+      rotate_to_heading_once: true
+      rotate_to_goal_heading: true
       debug_trajectory_details: false
       # Allow the omni base to back out and strafe through narrow passages.
       min_vel_x: -0.2
       min_vel_y: -0.3
       max_vel_x: 0.5
       max_vel_y: 0.3
-      max_vel_theta: 0.4
+      max_vel_theta: 0.8
       min_speed_xy: 0.0
       max_speed_xy: 0.5
       min_speed_theta: 0.0
       acc_lim_x: 2.0
       acc_lim_y: 2.0
-      acc_lim_theta: 1.5
+      acc_lim_theta: 3.0
       decel_lim_x: -2.0
       decel_lim_y: -2.0
-      decel_lim_theta: -1.5
-      vx_samples: 15
-      vy_samples: 13
-      vtheta_samples: 15
-      sim_time: 1.5
+      decel_lim_theta: -3.0
+      # 15 x 13 x 15 produced >3300 trajectories per 10 Hz cycle and
+      # starved the controller while Florence-2 inference was active.
+      vx_samples: 7
+      vy_samples: 7
+      vtheta_samples: 11
+      sim_time: 1.2
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.2
@@ -142,8 +154,8 @@ controller_server:
       stateful: true
       critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
       BaseObstacle.scale: 0.1
-      PathAlign.scale: 6.0
-      PathAlign.forward_point_distance: 0.1
+      PathAlign.scale: 22.0
+      PathAlign.forward_point_distance: 0.30
       GoalAlign.scale: 4.0
       GoalAlign.forward_point_distance: 0.1
       PathDist.scale: 32.0
@@ -268,9 +280,9 @@ behavior_server:
     robot_base_frame: base_link
     transform_timeout: 0.1
     simulate_ahead_time: 2.0
-    max_rotational_vel: 0.4
-    min_rotational_vel: 0.2
-    rotational_acc_lim: 3.2
+    max_rotational_vel: 0.8
+    min_rotational_vel: 0.3
+    rotational_acc_lim: 4.0
     enable_stamped_cmd_vel: false
 
 waypoint_follower:
@@ -299,10 +311,13 @@ collision_monitor:
     polygons: ["PolygonSlow"]
     PolygonSlow:
       type: "polygon"
-      points: "[[0.45, 0.45], [0.45, -0.45], [-0.45, -0.45], [-0.45, 0.45]]"
+      # Octagon around the 0.18 m base with a 0.12 m safety margin.
+      # 0.45 m half-width square fired continuously in the small rooms and
+      # reduced linear, angular, spin and backup speeds to 20%.
+      points: "[[0.30, 0.12], [0.30, -0.12], [0.12, -0.30], [-0.12, -0.30], [-0.30, -0.12], [-0.30, 0.12], [-0.12, 0.30], [0.12, 0.30]]"
       action_type: "slowdown"
       min_points: 4
-      slowdown_ratio: 0.2
+      slowdown_ratio: 0.5
       visualize: true
       polygon_pub_topic: "polygon_slowdown"
       enabled: true
@@ -318,11 +333,11 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: false
     feedback: "OPEN_LOOP"
-    max_velocity: [0.5, 0.5, 0.4]
-    min_velocity: [-0.5, -0.5, -0.4]
+    max_velocity: [0.5, 0.5, 0.8]
+    min_velocity: [-0.5, -0.5, -0.8]
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
-    max_accel: [2.5, 2.5, 3.2]
-    max_decel: [-2.5, -2.5, -3.2]
+    max_accel: [2.5, 2.5, 4.0]
+    max_decel: [-2.5, -2.5, -4.0]
     use_realtime_priority: false
     enable_stamped_cmd_vel: false

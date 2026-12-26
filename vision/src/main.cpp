@@ -3,24 +3,20 @@
 
 #include <pybind11/stl.h>
 #include <algorithm>
-#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <future>
 #include <iostream>
 #include <memory>
-#include <optional>
 #include <stdexcept>
 #include <string>
-#include <utility>
 
 #include <vision/srv/ask.hpp>
-#include <vision/srv/ask_image.hpp>
 #include <vision/srv/locate.hpp>
+#include <vision/srv/ground_rgb.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <cv_bridge/cv_bridge.hpp>
 #include <opencv2/highgui.hpp>
-#include <opencv2/imgproc.hpp>
 
 #include <condition_variable>
 #include <cstdlib>
@@ -82,7 +78,6 @@ class VisionNode final : public rclcpp::Node {
     camera_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
     rclcpp::SubscriptionOptions options;
     options.callback_group = camera_group_;
-    annotated_ = create_publisher<Image>("/vision/annotated_image", rclcpp::SensorDataQoS().keep_last(1));
     camera_ = create_subscription<Image>("image", rclcpp::SensorDataQoS().keep_last(1),
         [this](Image::ConstSharedPtr frame) {
           {
@@ -91,24 +86,49 @@ class VisionNode final : public rclcpp::Node {
             received_ = Clock::now();
           }
           frames_.notify_one();
-          publish_live_frame(frame);
         }, options);
+    // All calls into Florence-2 share one worker.
+    inference_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive, false);
+    ground_ = create_service<GroundRgb>("/vision/ground_rgb",
+        [this](GroundRgb::Request::SharedPtr req, GroundRgb::Response::SharedPtr res) {
+          ground_rgb(*req, *res);
+        }, rclcpp::ServicesQoS(), inference_group_);
     ask_ = create_service<Ask>("/vision/ask",
         [this](Ask::Request::SharedPtr req, Ask::Response::SharedPtr res) {
-          answer(req->question, nullptr, *res);
-        });
-    ask_image_ = create_service<AskImage>("/vision/ask_image",
-        [this](AskImage::Request::SharedPtr req, AskImage::Response::SharedPtr res) {
-          answer(req->question, &req->image, *res);
-        });
-    locate_ = create_service<Locate>("/vision/locate",
+          answer(req->question, *res);
+        }, rclcpp::ServicesQoS(), inference_group_);
+    locate_target_ = create_service<Locate>("/vision/locate_target",
         [this](Locate::Request::SharedPtr req, Locate::Response::SharedPtr res) {
           locate(*req, *res);
-        });
-    RCLCPP_INFO(get_logger(), "Ready: /vision/ask, /vision/ask_image, /vision/locate");
+        }, rclcpp::ServicesQoS(), inference_group_);
+    RCLCPP_INFO(get_logger(), "Ready: /vision/ask, /vision/locate_target, /vision/ground_rgb");
   }
 
   void run(rclcpp::Executor &executor) {
+    rclcpp::executors::SingleThreadedExecutor inference;
+    inference.add_callback_group(inference_group_, get_node_base_interface());
+    auto worker = std::async(std::launch::async, [&] {
+      try {
+        inference.spin();
+      } catch (...) {
+        if (rclcpp::ok()) rclcpp::shutdown();
+        throw;
+      }
+    });
+    try {
+      run_camera(executor);
+    } catch (...) {
+      if (rclcpp::ok()) rclcpp::shutdown();
+      inference.cancel();
+      worker.wait();
+      throw;
+    }
+    inference.cancel();
+    worker.get();
+  }
+
+ private:
+  void run_camera(rclcpp::Executor &executor) {
     if (!show_camera_) {
       executor.spin();
       return;
@@ -120,13 +140,17 @@ class VisionNode final : public rclcpp::Node {
     try {
       cv::namedWindow(title, cv::WINDOW_NORMAL | cv::WINDOW_KEEPRATIO);
       cv::resizeWindow(title, 480, 480);
+      Image::ConstSharedPtr displayed;
       while (rclcpp::ok() && spinning.wait_for(0ms) != std::future_status::ready) {
         Image::ConstSharedPtr frame;
         {
           std::lock_guard<std::mutex> lock(mutex_);
-          frame = std::exchange(preview_frame_, nullptr);
+          frame = latest_;
         }
-        if (frame) cv::imshow(title, cv_bridge::toCvShare(frame, "bgr8")->image);
+        if (frame && frame != displayed) {
+          cv::imshow(title, cv_bridge::toCvShare(frame, "bgr8")->image);
+          displayed = frame;
+        }
         const int key = cv::waitKey(20);
         if (key == 27 || key == 'q' || cv::getWindowProperty(title, cv::WND_PROP_VISIBLE) < 1)
           break;
@@ -135,36 +159,23 @@ class VisionNode final : public rclcpp::Node {
     } catch (const cv::Exception &e) {
       RCLCPP_WARN(get_logger(), "Robot POV closed: %s", e.what());
     }
-    show_camera_ = false;
     spinning.get();
   }
 
- private:
   py::object runtime_, locate_fn_;
   std::mutex mutex_;
   std::condition_variable frames_;
-  Image::ConstSharedPtr latest_, preview_frame_;
-  std::atomic_bool show_camera_{false};
+  Image::ConstSharedPtr latest_;
+  bool show_camera_ = false;
   Clock::time_point received_;
-  rclcpp::CallbackGroup::SharedPtr camera_group_;
+  rclcpp::CallbackGroup::SharedPtr camera_group_, inference_group_;
+  rclcpp::Service<GroundRgb>::SharedPtr ground_;
   rclcpp::Subscription<Image>::SharedPtr camera_;
-  rclcpp::Publisher<Image>::SharedPtr annotated_;
   rclcpp::Service<Ask>::SharedPtr ask_;
-  rclcpp::Service<AskImage>::SharedPtr ask_image_;
-  rclcpp::Service<Locate>::SharedPtr locate_;
-
-  struct Track {
-    cv::Mat appearance;
-    cv::Rect box;
-    cv::Size frame_size;
-    std::string frame_id;
-    std::string label;
-  };
-  std::mutex track_mutex_;
-  std::optional<Track> track_;
+  rclcpp::Service<Locate>::SharedPtr locate_target_;
 
   template<class Response>
-  void answer(const std::string &text, const Image *image, Response &res) {
+  void answer(const std::string &text, Response &res) {
     const auto question = strip(text);
     const auto length = std::count_if(question.begin(), question.end(),
         [](unsigned char c) { return (c & 0xc0) != 0x80; });
@@ -173,18 +184,17 @@ class VisionNode final : public rclcpp::Node {
       return;
     }
     Image::ConstSharedPtr snapshot;
-    if (!image) {
+    {
       std::unique_lock<std::mutex> lock(mutex_);
       if (!frames_.wait_for(lock, 5s, [&] { return latest_ && Clock::now() - received_ <= 3s; })) {
         res.answer = "No recent RGB frame.";
         return;
       }
       snapshot = latest_;
-      image = snapshot.get();
     }
     py::gil_scoped_acquire gil;
     try {
-      res.answer = runtime_.attr("ask_rgb")(rgb_array(*image), question).cast<std::string>();
+      res.answer = runtime_.attr("ask_rgb")(rgb_array(*snapshot), question).cast<std::string>();
       res.success = !res.answer.empty();
       if (!res.success) res.answer = "Empty model answer.";
     } catch (const std::exception &e) {
@@ -193,81 +203,26 @@ class VisionNode final : public rclcpp::Node {
     }
   }
 
-  void start_track(const Image &frame, const Locate::Response &res, const std::string &target) {
+  void ground_rgb(const GroundRgb::Request &req, GroundRgb::Response &res) {
+    py::gil_scoped_acquire gil;
     try {
-      auto source = cv_bridge::toCvCopy(frame, "bgr8");
-      const auto size = source->image.size();
-      const auto box = cv::Rect(res.box[0], res.box[1], res.box[2], res.box[3]) &
-                       cv::Rect(0, 0, size.width, size.height);
-      if (box.empty()) return;
-      std::lock_guard<std::mutex> lock(track_mutex_);
-      track_ = Track{source->image(box).clone(), box, size, frame.header.frame_id, target};
-    } catch (const std::exception &e) {
-      RCLCPP_WARN(get_logger(), "Tracking start failed: %s", e.what());
-    }
-  }
-
-  // Match the original crop near its last position.
-  bool update_track(const cv::Mat &image) {
-    auto &track = *track_;
-    const int margin = std::max({track.box.width, track.box.height, 24});
-    const auto search = cv::Rect(track.box.x - margin, track.box.y - margin,
-                                 track.box.width + 2 * margin, track.box.height + 2 * margin) &
-                        cv::Rect(0, 0, image.cols, image.rows);
-    cv::Mat scores;
-    cv::matchTemplate(image(search), track.appearance, scores, cv::TM_SQDIFF_NORMED);
-    double difference;
-    cv::Point offset;
-    cv::minMaxLoc(scores, &difference, nullptr, &offset);
-    if (!(difference <= 0.12)) return false;
-    track.box.x = search.x + offset.x;
-    track.box.y = search.y + offset.y;
-    return true;
-  }
-
-  static void draw_track(cv::Mat &image, const Track &track) {
-    const auto &box = track.box;
-    const auto &label = track.label;
-    const cv::Scalar green(35, 220, 35);
-    cv::rectangle(image, box, green, 4, cv::LINE_AA);
-    const auto text_size = cv::getTextSize(label, cv::FONT_HERSHEY_SIMPLEX, 0.85, 2, nullptr);
-    const cv::Point origin{
-        std::min(box.x + 4, std::max(0, image.cols - text_size.width - 4)),
-        box.y >= text_size.height + 10 ? box.y - 7
-                                      : std::min(image.rows - 1, box.y + text_size.height + 8)};
-    cv::putText(image, label, origin, cv::FONT_HERSHEY_SIMPLEX, 0.85, cv::Scalar(), 5, cv::LINE_AA);
-    cv::putText(image, label, origin, cv::FONT_HERSHEY_SIMPLEX, 0.85, green, 2, cv::LINE_AA);
-  }
-
-  void output_frame(const Image::ConstSharedPtr &frame) {
-    if (show_camera_) {
-      std::lock_guard<std::mutex> lock(mutex_);
-      preview_frame_ = frame;
-    }
-    if (annotated_->get_subscription_count() > 0) annotated_->publish(*frame);
-  }
-
-  void publish_live_frame(const Image::ConstSharedPtr &frame) {
-    if (!show_camera_ && annotated_->get_subscription_count() == 0) return;
-    {
-      std::lock_guard<std::mutex> lock(track_mutex_);
-      if (track_) {
-        try {
-          auto source = cv_bridge::toCvShare(frame, "bgr8");
-          if (track_->frame_id == frame->header.frame_id &&
-              track_->frame_size == source->image.size() && update_track(source->image)) {
-            cv_bridge::CvImage rendered(frame->header, "bgr8", source->image.clone());
-            draw_track(rendered.image, *track_);
-            output_frame(rendered.toImageMsg());
-            return;
-          }
-        } catch (const std::exception &e) {
-          RCLCPP_WARN(get_logger(), "Tracking update failed: %s", e.what());
-        }
-        track_.reset();
+      const auto target = strip(req.target);
+      if (target.empty()) throw std::invalid_argument("Specify a target");
+      const auto image = rgb_array(req.image);
+      const auto started = Clock::now();
+      auto boxes = runtime_.attr("candidates")(image, target).cast<py::list>();
+      res.inference_seconds = std::chrono::duration<double>(Clock::now() - started).count();
+      res.candidates = boxes.size();
+      if (!boxes.empty()) {
+        const auto checking = Clock::now();
+        res.confirmed = !runtime_.attr("verify")(image, boxes).cast<py::list>().empty();
+        res.caption_seconds = std::chrono::duration<double>(Clock::now() - checking).count();
       }
+      res.success = true;
+    } catch (const std::exception &e) {
+      res.error = e.what();
+      RCLCPP_ERROR(get_logger(), "[VISION] RGB grounding failed: %s", e.what());
     }
-    output_frame(frame);
   }
 
   void locate(const Locate::Request &req, Locate::Response &res) {
@@ -275,31 +230,20 @@ class VisionNode final : public rclcpp::Node {
     try {
       auto target = strip(req.target);
       if (target.empty()) throw std::invalid_argument("Specify a target");
-      {
-        std::lock_guard<std::mutex> lock(track_mutex_);
-        track_.reset();
-      }
       auto image = rgb_array(req.image);
       auto result = locate_fn_(runtime_, image, depth_array(req), req.info.k, target,
                                req.references, req.relation, req.selector).cast<py::tuple>();
-      for (auto observation : result[1]) {
-        res.labels.push_back(observation.attr("label").cast<std::string>());
-        auto xyz = observation.attr("point").cast<std::array<double, 3>>();
-        auto &point = res.positions.emplace_back();
-        point.x = xyz[0];
-        point.y = xyz[1];
-        point.z = xyz[2];
-      }
+      res.reason = result[1].cast<std::string>();
       auto region = result[0];
       if (!region.is_none()) {
         res.point = region.attr("point").cast<decltype(res.point)>();
         res.box = region.attr("box").cast<decltype(res.box)>();
         res.found = true;
-        start_track(req.image, res, target);
       }
       res.success = true;
     } catch (const std::exception &e) {
       res.error = e.what();
+      res.reason = "service_error";
       RCLCPP_ERROR(get_logger(), "%s", e.what());
     }
   }

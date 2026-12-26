@@ -1,10 +1,12 @@
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <vision/srv/locate.hpp>
+#include <vision/srv/ground_rgb.hpp>
 #include <boost/program_options.hpp>
 #include <message_filters/subscriber.hpp>
 #include <message_filters/time_synchronizer.hpp>
 #include <nav2_msgs/action/compute_path_to_pose.hpp>
 #include <nav2_msgs/action/navigate_to_pose.hpp>
+#include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
@@ -14,10 +16,13 @@
 #include <yaml-cpp/yaml.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <chrono>
+#include <cstdint>
 #include <cmath>
 #include <future>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -37,19 +42,37 @@ using Clock = std::chrono::steady_clock;
 using Navigate = nav2_msgs::action::NavigateToPose;
 using Plan = nav2_msgs::action::ComputePathToPose;
 using Locate = vision::srv::Locate;
+using GroundRgb = vision::srv::GroundRgb;
 using Image = sensor_msgs::msg::Image;
 using Info = sensor_msgs::msg::CameraInfo;
+using Odom = nav_msgs::msg::Odometry;
 using ResultCode = rclcpp_action::ResultCode;
 
 struct Pose { double x, y, yaw; };
 struct Point { double x, y, z; };
+struct Bounds {
+  double min_x, min_y, max_x, max_y;
+  bool contains(Point p) const {
+    return p.x >= min_x && p.x <= max_x && p.y >= min_y && p.y <= max_y;
+  }
+};
+struct Target {
+  Point point;
+  std::array<int32_t, 4> box;
+};
+struct Travel {
+  bool reached = false;
+  std::optional<Target> found;
+};
 struct View {
   std::string room;
   Pose pose;
+  std::optional<Bounds> bounds;
 };
 struct Mission {
   std::string intent, target, room = "house", relation, selector;
   std::vector<std::string> references;
+  std::optional<Bounds> bounds;
   std::string describe() const;
 };
 
@@ -76,7 +99,8 @@ class TaskManager {
   Views views_;
 
   std::vector<std::string> available(const Mission &, const History &) const;
-  bool approach(TaskNode &, const View &) const;
+  Travel approach(TaskNode &, const Mission &, const View &, const string &) const;
+  std::optional<std::string> plan_view(TaskNode &, const Mission &, const History &) const;
 
   template<class Distance>
   std::optional<std::string> next_view(const Mission &, const History &, Distance) const;
@@ -85,6 +109,7 @@ class TaskManager {
 struct Options {
   std::string text;
   bool preview = false;
+  double inference_hz = 2.0;
 };
 
 geometry_msgs::msg::PoseStamped goal_pose(Pose p) {
@@ -99,25 +124,48 @@ geometry_msgs::msg::PoseStamped goal_pose(Pose p) {
 
 class TaskNode final : public rclcpp::Node {
  public:
-  TaskNode()
-      : Node("object_search"), tf_(get_clock()), listener_(tf_),
+  explicit TaskNode(double inference_hz)
+      : Node("object_search"), probe_period_(1. / inference_hz), tf_(get_clock()), listener_(tf_),
         rgb_(this, "/camera/image", rmw_qos_profile_sensor_data),
         depth_(this, "/camera/depth_image", rmw_qos_profile_sensor_data),
         sync_(rgb_, depth_, 4) {
     nav_ = rclcpp_action::create_client<Navigate>(this, "navigate_to_pose");
     paths_ = rclcpp_action::create_client<Plan>(this, "compute_path_to_pose");
-    vision_ = create_client<Locate>("/vision/locate");
+    vision_ = create_client<Locate>("/vision/locate_target");
+    ground_ = create_client<GroundRgb>("/vision/ground_rgb");
+    live_rgb_ = create_subscription<Image>("/camera/image", rclcpp::SensorDataQoS().keep_last(1),
+        [this](Image::ConstSharedPtr frame) {
+          if (latest_rgb_ && frame->header.frame_id == latest_rgb_->header.frame_id &&
+              frame->header.stamp == latest_rgb_->header.stamp) return;
+          latest_rgb_ = std::move(frame);
+          rgb_received_ = Clock::now();
+          ++rgb_serial_;
+        });
     calibration_ = create_subscription<Info>("/camera/camera_info", rclcpp::SensorDataQoS(),
         [this](Info::ConstSharedPtr info) { info_ = info; });
+    odom_ = create_subscription<Odom>("/odom", rclcpp::SensorDataQoS().keep_last(1),
+        [this](const Odom &odom) {
+          const auto stamp = rclcpp::Time(odom.header.stamp).nanoseconds();
+          const auto &twist = odom.twist.twist;
+          const bool stopped = std::hypot(twist.linear.x, twist.linear.y) < 0.025 &&
+                               std::abs(twist.angular.z) < 0.07;
+          if (!stopped || stamp < odom_stamp_ || stamp - odom_stamp_ > 250'000'000)
+            still_since_.reset();
+          if (stopped && !still_since_) still_since_ = stamp;
+          odom_stamp_ = stamp;
+          last_odom_ = Clock::now();
+        });
     sync_.registerCallback([this](const Image::ConstSharedPtr &rgb, const Image::ConstSharedPtr &depth, const auto &...) {
       frame_ = rgb;
       meters_ = depth;
+      rgbd_received_ = Clock::now();
     });
     executor_.add_node(get_node_base_interface());
   }
 
   void wait_until_ready() {
-    if (!vision_->wait_for_service(30s)) throw std::runtime_error("Vision unavailable.");
+    if (!vision_->wait_for_service(30s) || !ground_->wait_for_service(10s))
+      throw std::runtime_error("Vision services unavailable.");
     if (!nav_->wait_for_action_server(45s)) throw std::runtime_error("Nav2 unavailable");
     wait([&] { return tf_.canTransform("map", "base_link", tf2::TimePointZero); },
          30s, "Localization is not ready");
@@ -129,24 +177,33 @@ class TaskNode final : public rclcpp::Node {
     return {t.x, t.y, t.z};
   }
 
-  std::optional<double> path_length(const View &view) {
+  std::optional<double> path_length(const View &view, Point start) {
+    const auto started = Clock::now();
+    ++plan_requests_;
     Plan::Goal goal;
     goal.goal = goal_pose(view.pose);
     auto pending = paths_->async_send_goal(goal);
     auto handle = await(pending, 6s, "Path planner unavailable");
-    if (!handle) return std::nullopt;
+    if (!handle) {
+      planning_seconds_ += seconds_since(started);
+      return std::nullopt;
+    }
     auto result = paths_->async_get_result(handle);
     if (!spin_until([&] { return ready(result); }, 10s)) {
       paths_->async_cancel_goal(handle);
       throw std::runtime_error("Path planning timed out");
     }
     auto response = result.get();
+    planning_seconds_ += seconds_since(started);
     if (response.code != ResultCode::SUCCEEDED) return std::nullopt;
     const auto &points = response.result->path.poses;
     if (points.empty()) return std::nullopt;
     const auto &last = points.back().pose.position;
     if (std::hypot(last.x - view.pose.x, last.y - view.pose.y) > 0.2) return std::nullopt;
-    double length = 0;
+    // Include endpoint gaps so straight-line distance is a lower bound.
+    const auto &first = points.front().pose.position;
+    double length = std::hypot(first.x - start.x, first.y - start.y) +
+                    std::hypot(last.x - view.pose.x, last.y - view.pose.y);
     for (size_t i = 1; i < points.size(); ++i) {
       const auto &a = points[i-1].pose.position;
       const auto &b = points[i].pose.position;
@@ -155,68 +212,284 @@ class TaskNode final : public rclcpp::Node {
     return length;
   }
 
-  bool navigate(Pose p, bool transit) {
-    Navigate::Goal goal;
-    goal.pose = goal_pose(p);
-    struct Progress { MotionWatch watch; bool reached = false, stalled = false; };
-    auto progress = std::make_shared<Progress>();
-    rclcpp_action::Client<Navigate>::SendGoalOptions options;
-    options.feedback_callback = [progress, p, transit](auto, auto feedback) {
-      const auto &current = feedback->current_pose;
-      if (current.header.frame_id != "map") return;
-      const auto &pos = current.pose.position;
-      progress->stalled = progress->watch.stalled(pos.x, pos.y, feedback->navigation_time.sec);
-      progress->reached = transit && std::hypot(pos.x - p.x, pos.y - p.y) <= 0.14;
-    };
-    auto pending = nav_->async_send_goal(goal, options);
-    auto handle = await(pending, 10s, "No response from Nav2");
-    if (!handle) throw std::runtime_error("Nav2 rejected the goal.");
-    auto result = nav_->async_get_result(handle);
-    const bool finished = spin_until([&] {
-      return ready(result) || progress->reached || progress->stalled;
-    }, 180s);
-    if (!finished || progress->stalled)
-      RCLCPP_WARN(get_logger(), "Navigation timed out or stalled");
-    const bool reached = progress->reached;
-    if (!ready(result)) {
-      auto cancel = nav_->async_cancel_goal(handle);
-      await(cancel, 5s, "Nav2 cancel timed out");
-    }
-    auto status = await(result, 8s, "Nav2 did not stop").code;
-    return status == ResultCode::SUCCEEDED || (reached && status == ResultCode::CANCELED);
+  Travel navigate(Pose p, bool transit, const Mission &mission, const string &viewpoint) {
+    auto leg_deadline = Clock::now() + 180s;
+    std::optional<Point> rejected_at;
+    do {
+      auto started = Clock::now();
+      ++goal_epoch_;
+      state_ = State::Sending;
+      Navigate::Goal goal;
+      goal.pose = goal_pose(p);
+      struct Progress {
+        MotionWatch watch;
+        std::optional<Point> position;
+        bool reached = false, stalled = false;
+      };
+      auto progress = std::make_shared<Progress>();
+      rclcpp_action::Client<Navigate>::SendGoalOptions options;
+      options.feedback_callback = [progress, p, transit](auto, auto feedback) {
+        const auto &current = feedback->current_pose;
+        if (current.header.frame_id != "map") return;
+        const auto &pos = current.pose.position;
+        progress->position = Point{pos.x, pos.y, pos.z};
+        progress->stalled = progress->watch.stalled(pos.x, pos.y, feedback->navigation_time.sec);
+        progress->reached = transit && std::hypot(pos.x - p.x, pos.y - p.y) <= 0.14;
+      };
+      std::cout << "[NAV2] Navigating to " << viewpoint << (transit ? " (transit)" : "") << std::endl;
+      auto pending = nav_->async_send_goal(goal, options);
+      auto handle = await(pending, 10s, "No response from Nav2");
+      if (!handle) throw std::runtime_error("Nav2 rejected the goal.");
+      auto result = nav_->async_get_result(handle);
+      state_ = State::Navigating;
+      bool candidate = false;
+      try {
+        // One event loop dispatches camera, action and service callbacks.
+        // Neither a model request nor a navigation result blocks callbacks.
+        while (rclcpp::ok() && !ready(result) && !progress->reached &&
+               !progress->stalled && Clock::now() < leg_deadline) {
+          if (poll_probe()) {
+            const auto &here = progress->position;
+            const bool in_scope = mission.room == "house" ||
+                                  (here && mission.bounds && mission.bounds->contains(*here));
+            const bool moved = !rejected_at || (here &&
+                std::hypot(here->x - rejected_at->x, here->y - rejected_at->y) >= 0.30);
+            if (in_scope && moved) {
+              if (here) std::cout << "[NAV2] Detection distance: "
+                                  << std::hypot(here->x - p.x, here->y - p.y) << " m" << std::endl;
+              candidate = true;
+              break;
+            }
+            std::cout << "[VISION] Candidate deferred" << std::endl;
+          }
+          schedule_probe(mission);
+          executor_.spin_once(20ms);
+        }
+      } catch (...) {
+        state_ = State::Canceling;
+        if (rclcpp::ok() && !ready(result)) cancel_goal(handle, result);
+        throw;
+      }
+      if (!rclcpp::ok()) throw std::runtime_error("Interrupted");
+
+      const bool reached_transit = progress->reached;
+      if (!ready(result)) {
+        state_ = State::Canceling;
+        cancel_goal(handle, result);
+      }
+      const auto status = result.get().code;
+      navigation_seconds_ += seconds_since(started);
+      state_ = State::Idle;
+      if (!candidate)
+        return {status == ResultCode::SUCCEEDED || (reached_transit && status == ResultCode::CANCELED),
+                std::nullopt};
+      // The goal completed before cancellation took effect. The caller performs
+      // the single final RGB-D scan at the reached viewpoint.
+      if (status == ResultCode::SUCCEEDED) return {true, std::nullopt};
+
+      if (auto target = observe(mission)) return {true, *target};
+      std::cout << "[VISION] Final verification failed" << std::endl;
+      if (status != ResultCode::CANCELED || reached_transit) return {reached_transit, std::nullopt};
+      rejected_at = position();
+      if (Clock::now() >= leg_deadline ||
+          !path_length(View{mission.room, p, mission.bounds}, *rejected_at)) break;
+      std::cout << "[NAV2] Resuming previous goal to " << viewpoint << std::endl;
+    } while (Clock::now() < leg_deadline);
+    return {};
   }
 
-  std::optional<Point> observe(const Mission &m) {
-    const auto after = Clock::now() + 600ms;
-    wait([&] { return Clock::now() >= after; }, 3s, "Camera wait failed");
+  std::optional<Target> observe(const Mission &m, bool initial = false) {
+    state_ = State::Stabilizing;
+    // Finish any in-flight RGB request without reusing its result.
+    wait([&] { poll_probe(); return !probe_; }, 180s, "RGB inference did not finish");
+    constexpr int64_t stable_ns = 150'000'000;
+    const auto started = Clock::now();
+    still_since_.reset();
     frame_.reset();
-    wait([&] { return frame_ && info_; }, 12s, "No synced RGB-D frames or camera info");
-    // Use the transform at capture time.
+    const auto stable_frame = [&] {
+      const auto now = Clock::now();
+      if (!frame_ || !info_ || !still_since_ || now - last_odom_ > 300ms ||
+          now - rgbd_received_ > 350ms)
+        return false;
+      const auto stable_at = *still_since_ + stable_ns;
+      return odom_stamp_ >= stable_at && rclcpp::Time(frame_->header.stamp).nanoseconds() >= stable_at;
+    };
+    const bool stopped = spin_until(stable_frame, 5s);
+    odom_seconds_ += seconds_since(started);
+    if (!stopped) {
+      RCLCPP_WARN(get_logger(), "[NAV2] No stable RGB-D frame");
+      state_ = State::Idle;
+      return std::nullopt;
+    }
+    std::cout << "[NAV2] Robot stopped" << std::endl;
     auto request = make_request(m);
     request->image = *frame_;
     request->depth = *meters_;
     request->info = *info_;
     const auto &header = request->image.header;
-    auto transform = tf_.lookupTransform("map", header.frame_id, rclcpp::Time(header.stamp),
-                                         rclcpp::Duration::from_seconds(6));
+    const auto stamp = rclcpp::Time(header.stamp);
+    std::optional<geometry_msgs::msg::TransformStamped> transform;
+    if (tf_.canTransform("map", header.frame_id, stamp))
+      transform = tf_.lookupTransform("map", header.frame_id, stamp);
+    state_ = State::Verifying;
+    std::cout << "[VISION] " << (initial ? "Initial" : "Final")
+              << " grounding: " << m.target << std::endl;
+    const auto inference_started = Clock::now();
     const auto response = locate(request);
-    if (!response->found) return std::nullopt;
+    final_verification_seconds_ += seconds_since(inference_started);
+    ++observations_;
+    if (!response->found) {
+      if (response->reason == "depth_invalid")
+        std::cout << "[LOCALIZATION] Depth invalid" << std::endl;
+      else if (response->reason == "spatial_mismatch")
+        std::cout << "[VISION] Spatial mismatch" << std::endl;
+      else
+        std::cout << "[VISION] Target not detected" << std::endl;
+      state_ = State::Idle;
+      return std::nullopt;
+    }
+    state_ = State::Localizing;
+    // Resolve the transform for the verified image, even if TF arrived after RGB-D.
+    const auto tf_started = Clock::now();
+    const bool tf_ready = transform || spin_until([&] {
+      return tf_.canTransform("map", header.frame_id, stamp);
+    }, 4s);
+    tf_seconds_ += seconds_since(tf_started);
+    if (!tf_ready) {
+      RCLCPP_WARN(get_logger(), "[LOCALIZATION] TF unavailable");
+      state_ = State::Idle;
+      return std::nullopt;
+    }
+    if (!transform) transform = tf_.lookupTransform("map", header.frame_id, stamp);
     geometry_msgs::msg::PointStamped camera, map;
     camera.header = header;
     camera.point.x = response->point[0];
     camera.point.y = response->point[1];
     camera.point.z = response->point[2];
-    tf2::doTransform(camera, map, transform);
-    return Point{map.point.x, map.point.y, map.point.z};
+    tf2::doTransform(camera, map, *transform);
+    const Point point{map.point.x, map.point.y, map.point.z};
+    state_ = State::Idle;
+    if (m.bounds && !m.bounds->contains(point)) {
+      std::cout << "[SEARCH] Target outside requested room" << std::endl;
+      return std::nullopt;
+    }
+    return Target{point, response->box};
+  }
+
+  void print_timing(Clock::time_point started, size_t visited) {
+    state_ = State::Done;
+    std::cout << std::fixed << std::setprecision(2)
+              << "Timing (s): total=" << seconds_since(started)
+              << " planning=" << planning_seconds_ << " (" << plan_requests_ << " requests)"
+              << " navigation=" << navigation_seconds_
+              << " odometry_wait=" << odom_seconds_
+              << " tf_wait=" << tf_seconds_
+              << " rgb_inference=" << inference_seconds_
+              << " candidate_caption=" << caption_seconds_
+              << " final_verification=" << final_verification_seconds_
+              << "\nCounts: navigation_frames=" << navigation_frames_
+              << " navigation_detections=" << navigation_detections_
+              << " navigation_fps=" << (navigation_seconds_ > 0 ? navigation_frames_ / navigation_seconds_ : 0)
+              << " final_scans=" << observations_ << " visited_viewpoints=" << visited << '\n';
   }
 
  private:
+  enum class State { Idle, Sending, Navigating, Canceling, Stabilizing, Verifying, Localizing, Done };
+  struct Probe {
+    rclcpp::Client<GroundRgb>::FutureAndRequestId future;
+    uint64_t epoch;
+    Clock::time_point captured;
+  };
+
+  void schedule_probe(const Mission &mission) {
+    const auto now = Clock::now();
+    if (state_ != State::Navigating || probe_ || !latest_rgb_ || rgb_serial_ == submitted_rgb_ ||
+        now < next_probe_ || now - rgb_received_ > 350ms) return;
+    auto req = std::make_shared<GroundRgb::Request>();
+    req->target = mission.target;
+    req->image = *latest_rgb_;
+    submitted_rgb_ = rgb_serial_;
+    next_probe_ = now + std::chrono::duration_cast<Clock::duration>(probe_period_);
+    std::cout << "[VISION] State=NAVIGATING | Inference started" << std::endl;
+    probe_.emplace(Probe{ground_->async_send_request(req), goal_epoch_, rgb_received_});
+  }
+
+  bool poll_probe() {
+    if (!probe_) return false;
+    if (!ready(probe_->future)) {
+      if (Clock::now() - probe_->captured > 180s) {
+        ground_->remove_pending_request(probe_->future);
+        probe_.reset();
+        throw std::runtime_error("RGB inference timed out");
+      }
+      return false;
+    }
+    auto result = probe_->future.get();
+    const auto active = state_ == State::Navigating && probe_->epoch == goal_epoch_;
+    const auto fresh = Clock::now() - probe_->captured <= 8s;
+    probe_.reset();
+    if (!result->success) throw std::runtime_error(result->error);
+    inference_seconds_ += result->inference_seconds;
+    caption_seconds_ += result->caption_seconds;
+    if (!active) return false;
+    ++navigation_frames_;
+    if (!fresh) {
+      std::cout << "[VISION] State=NAVIGATING | Stale result discarded" << std::endl;
+      return false;
+    }
+    if (result->confirmed) {
+      ++navigation_detections_;
+      std::cout << "[VISION] State=NAVIGATING | Candidate detected and confirmed" << std::endl;
+      return true;
+    }
+    std::cout << "[VISION] State=NAVIGATING | "
+              << (result->candidates ? "Candidate rejected by caption" : "Target not detected") << std::endl;
+    return false;
+  }
+
+  template<class Handle, class Result>
+  void cancel_goal(const Handle &handle, Result &result) {
+    std::cout << "[NAV2] Canceling navigation" << std::endl;
+    bool accepted = false;
+    try {
+      auto cancellation = nav_->async_cancel_goal(handle);
+      auto ack = await(cancellation, 5s, "Nav2 cancel timed out");
+      accepted = std::any_of(ack->goals_canceling.begin(), ack->goals_canceling.end(),
+          [&](const auto &entry) { return entry.goal_id.uuid == handle->get_goal_id(); });
+    } catch (const rclcpp_action::exceptions::UnknownGoalHandleError &) {
+      if (!ready(result)) throw;
+    }
+    if (accepted) std::cout << "[NAV2] Cancellation acknowledged" << std::endl;
+    if (!spin_until([&] { return ready(result); }, 8s))
+      throw std::runtime_error(accepted ? "Nav2 did not stop after cancellation"
+                                        : "Nav2 did not acknowledge cancellation");
+    std::cout << "[NAV2] Goal terminated" << std::endl;
+  }
+
+  static double seconds_since(Clock::time_point start) {
+    return std::chrono::duration<double>(Clock::now() - start).count();
+  }
+  State state_ = State::Idle;
+  const std::chrono::duration<double> probe_period_;
+  Clock::time_point next_probe_{}, rgb_received_{}, rgbd_received_{};
+  Image::ConstSharedPtr latest_rgb_;
+  uint64_t rgb_serial_ = 0, submitted_rgb_ = 0, goal_epoch_ = 0;
+  std::optional<Probe> probe_;
+  double planning_seconds_ = 0, navigation_seconds_ = 0, odom_seconds_ = 0, tf_seconds_ = 0;
+  double inference_seconds_ = 0, caption_seconds_ = 0, final_verification_seconds_ = 0;
+  size_t plan_requests_ = 0, observations_ = 0, navigation_frames_ = 0, navigation_detections_ = 0;
   rclcpp::executors::SingleThreadedExecutor executor_;
   tf2_ros::Buffer tf_;
   tf2_ros::TransformListener listener_;
   message_filters::Subscriber<Image> rgb_, depth_;
   message_filters::TimeSynchronizer<Image, Image> sync_;
   rclcpp::Subscription<Info>::SharedPtr calibration_;
+  rclcpp::Subscription<Odom>::SharedPtr odom_;
+  rclcpp::Subscription<Image>::SharedPtr live_rgb_;
+  rclcpp::Client<GroundRgb>::SharedPtr ground_;
+  std::optional<int64_t> still_since_;
+  int64_t odom_stamp_ = 0;
+  Clock::time_point last_odom_;
   Info::ConstSharedPtr info_;
   Image::ConstSharedPtr frame_, meters_;
   rclcpp_action::Client<Navigate>::SharedPtr nav_;
@@ -270,13 +543,21 @@ Views load_views(const string &path) {
   Views views;
   const auto rooms = YAML::LoadFile(path);
   for (const auto &room : rooms) {
+    std::optional<Bounds> bounds;
+    if (const auto node = room.second["_bounds"]) {
+      const auto b = node.as<std::vector<double>>();
+      if (b.size() != 4 || !(b[0] < b[2] && b[1] < b[3]))
+        throw std::invalid_argument("Invalid room bounds");
+      bounds = Bounds{b[0], b[1], b[2], b[3]};
+    }
     for (const auto &place : room.second) {
       const auto name = place.first.as<string>();
+      if (name == "_bounds") continue;
       const auto data = place.second;
       const auto pose = data["pose"].as<std::vector<double>>();
       if (pose.size() != 3 || views.count(name))
         throw std::invalid_argument("Invalid or duplicate viewpoint: " + name);
-      views.emplace(name, View{room.first.as<string>(), {pose[0], pose[1], pose[2]}});
+      views.emplace(name, View{room.first.as<string>(), {pose[0], pose[1], pose[2]}, bounds});
     }
   }
   return views;
@@ -388,6 +669,14 @@ Mission TaskManager::understand(string command) const {
       throw std::invalid_argument("Choose one room or the whole house.");
     mission.room = place;
   }
+  if (mission.room != "house") {
+    for (const auto &[name, view] : views_) {
+      if (view.room == mission.room) {
+        mission.bounds = view.bounds;
+        break;
+      }
+    }
+  }
   return mission;
 }
 
@@ -420,7 +709,8 @@ std::optional<string> TaskManager::preview(const Mission &m) const {
   });
 }
 
-bool TaskManager::approach(TaskNode &robot, const View &view) const {
+Travel TaskManager::approach(TaskNode &robot, const Mission &mission, const View &view,
+                             const string &name) const {
   const auto start = robot.position();
   constexpr double pi = 3.141592653589793;
   std::vector<Pose> turns;
@@ -434,34 +724,74 @@ bool TaskManager::approach(TaskNode &robot, const View &view) const {
     if (start.x < 1.1 && start.y < 1.55 && view.pose.x > 1.0)
       turns.push_back({0.62, 1.92, 1.57});
   }
-  for (auto pose : turns)
-    if (!robot.navigate(pose, true)) return false;
-  return robot.navigate(view.pose, false);
+  for (auto pose : turns) {
+    auto step = robot.navigate(pose, true, mission, name);
+    if (step.found || !step.reached) return step;
+  }
+  return robot.navigate(view.pose, false, mission, name);
+}
+
+std::optional<string> TaskManager::plan_view(TaskNode &robot, const Mission &m,
+                                            const History &history) const {
+  const auto start = robot.position();
+  std::vector<std::pair<double, string>> candidates;
+  for (const auto &name : available(m, history)) {
+    const auto &pose = views_.at(name).pose;
+    candidates.emplace_back(std::hypot(pose.x - start.x, pose.y - start.y), name);
+  }
+  std::sort(candidates.begin(), candidates.end());
+  std::optional<std::pair<double, string>> best;
+  for (const auto &[minimum, name] : candidates) {
+    if (best && minimum > best->first) break;
+    if (auto length = robot.path_length(views_.at(name), start)) {
+      auto route = std::make_pair(*length, name);
+      if (!best || route < *best) best = route;
+    }
+  }
+  return best ? std::optional{best->second} : std::nullopt;
 }
 
 int TaskManager::execute(TaskNode &robot, const Mission &m) const {
+  const auto started = Clock::now();
+  size_t visited = 0;
+  auto found = [&](const Target &target, const string &where) {
+    const auto &p = target.point;
+    std::cout << std::fixed << std::setprecision(3)
+              << "[SEARCH] Found " << m.target << " at " << where
+              << " | bbox [" << target.box[0] << ", " << target.box[1]
+              << ", " << target.box[2] << ", " << target.box[3] << "]"
+              << " | XYZ (" << p.x << ", " << p.y << ", " << p.z << ") m\n";
+    if (m.intent == "fetch") std::cout << "Pickup unavailable.\n";
+    robot.print_timing(started, visited);
+    return 0;
+  };
+
+  // A scoped request only inspects viewpoints in the specified room.
+  if (m.room == "house") {
+    std::cout << "Checking current view" << std::endl;
+    if (auto p = robot.observe(m, true)) return found(*p, "current view");
+  }
   History history;
   const auto scoped = available(m, {});
-  size_t visited = 0;
-  while (true) {
-    auto name = next_view(m, history, [&](const View &view) { return robot.path_length(view); });
-    if (!name) break;
+  while (auto name = plan_view(robot, m, history)) {
     history.insert(*name);
     const auto &view = views_.at(*name);
-    std::cout << "Navigating to " << *name << std::endl;
-    if (!approach(robot, view)) {
-      std::cout << "Navigation failed." << std::endl;
-      continue;
+    auto travel = approach(robot, m, view, *name);
+    if (travel.found) return found(*travel.found, "en route to " + *name);
+    if (!travel.reached) {
+      const auto position = robot.position();
+      if (std::hypot(position.x - view.pose.x, position.y - view.pose.y) > 0.22) {
+        std::cout << "Navigation failed." << std::endl;
+        continue;
+      }
+      // The goal orientation can time out even when the viewpoint is visible.
+      std::cout << "Checking from near " << *name << std::endl;
     }
     ++visited;
-    if (auto p = robot.observe(m)) {
-      std::cout << "Found " << m.target << " at " << *name
-                << ". Map position (m): (" << p->x << ", " << p->y << ", " << p->z << ").\n";
-      if (m.intent == "fetch") std::cout << "Pickup unavailable.\n";
-      return 0;
-    }
+    if (auto p = robot.observe(m)) return found(*p, *name);
   }
   std::cout << "Target not found. Checked " << visited << "/" << scoped.size() << " viewpoints.\n";
+  robot.print_timing(started, visited);
   return 2;
 }
 
@@ -472,7 +802,9 @@ int run(int argc, char **argv) {
   cli.add_options()
       ("help,h", "Show usage")
       ("text", po::value(&opts.text)->required(), "English command")
-      ("plan-only", po::bool_switch(&opts.preview), "Preview without moving");
+      ("plan-only", po::bool_switch(&opts.preview), "Preview without moving")
+      ("inference-hz", po::value(&opts.inference_hz)->default_value(2.0),
+       "Maximum RGB inference dispatch rate during navigation");
   po::variables_map args;
   po::store(po::parse_command_line(argc, argv, cli), args);
   if (args.count("help")) { std::cout << cli << '\n'; return 0; }
@@ -487,7 +819,9 @@ int run(int argc, char **argv) {
     return 0;
   }
   rclcpp::init(0, nullptr);
-  TaskNode node;
+  if (!(opts.inference_hz > 0 && opts.inference_hz <= 30.0))
+    throw std::invalid_argument("--inference-hz must be greater than 0 and at most 30");
+  TaskNode node(opts.inference_hz);
   node.wait_until_ready();
   return manager.execute(node, mission);
 }

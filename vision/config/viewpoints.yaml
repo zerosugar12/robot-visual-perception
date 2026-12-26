@@ -1,5 +1,7 @@
-# Observation poses [x, y, yaw] in map (metres, radians). No object positions.
+# Observation poses [x, y, yaw] in map (metres, radians).
+# Room bounds [min_x, min_y, max_x, max_y] gate scoped stops and results.
 kitchen:
+  _bounds: [0.05, 0.075, 3.2, 2.95]
   counter:
     pose: [2.45, 1.63, 1.31]
   dining table:
@@ -9,16 +11,20 @@ kitchen:
   shelves:
     pose: [1.15, 1.94, 1.36]
 living room:
+  _bounds: [-3.2, -1.925, 1.10, 0.075]
   coffee table:
-    pose: [-1.65, -0.53, -1.57]
+    pose: [-1.65, -0.65, -1.57]
   armchairs:
     pose: [-0.62, -1.48, -2.31]
 bedroom:
+  _bounds: [-3.2, 0.075, 0.0, 2.95]
   bed:
     pose: [-1.40, 1.00, 1.57]
 study:
+  _bounds: [1.15, -1.925, 3.2, 0.075]
   desk:
     pose: [1.68, -1.14, 0.86]
 entrance:
+  _bounds: [-0.70, -2.95, 1.30, -1.65]
   cabinet:
     pose: [0.75, -1.75, -1.57]

@@ -1,0 +1,10 @@
+# Ground and conditionally verify a target using only RGB.
+sensor_msgs/Image image
+string target
+---
+bool success
+string error
+uint32 candidates
+bool confirmed
+float64 inference_seconds
+float64 caption_seconds

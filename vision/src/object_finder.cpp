@@ -24,6 +24,7 @@
 #include <future>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -81,9 +82,9 @@ using History = std::set<std::string>;
 
 class MotionWatch {
  public:
-  bool stalled(double x, double y, int seconds);
+  bool stalled(double distance_remaining, int seconds);
  private:
-  double x_{}, y_{};
+  double best_ = std::numeric_limits<double>::infinity();
   std::optional<int> since_;
 };
 
@@ -218,6 +219,7 @@ class TaskNode final : public rclcpp::Node {
     do {
       auto started = Clock::now();
       ++goal_epoch_;
+      probe_outcome_.clear();
       state_ = State::Sending;
       Navigate::Goal goal;
       goal.pose = goal_pose(p);
@@ -233,7 +235,8 @@ class TaskNode final : public rclcpp::Node {
         if (current.header.frame_id != "map") return;
         const auto &pos = current.pose.position;
         progress->position = Point{pos.x, pos.y, pos.z};
-        progress->stalled = progress->watch.stalled(pos.x, pos.y, feedback->navigation_time.sec);
+        progress->stalled = progress->watch.stalled(
+            feedback->distance_remaining, feedback->navigation_time.sec);
         progress->reached = transit && std::hypot(pos.x - p.x, pos.y - p.y) <= 0.14;
       };
       std::cout << "[NAV2] Navigating to " << viewpoint << (transit ? " (transit)" : "") << std::endl;
@@ -262,7 +265,12 @@ class TaskNode final : public rclcpp::Node {
             }
             std::cout << "[VISION] Candidate deferred" << std::endl;
           }
-          schedule_probe(mission);
+          const auto &here = progress->position;
+          // Let Nav2 finish the last metre without competing with Florence-2
+          // inference or spamming probes while aligning at the viewpoint.
+          const bool final_approach = here &&
+              std::hypot(here->x - p.x, here->y - p.y) < 1.0;
+          if (!final_approach) schedule_probe(mission);
           executor_.spin_once(20ms);
         }
       } catch (...) {
@@ -410,7 +418,6 @@ class TaskNode final : public rclcpp::Node {
     req->image = *latest_rgb_;
     submitted_rgb_ = rgb_serial_;
     next_probe_ = now + std::chrono::duration_cast<Clock::duration>(probe_period_);
-    std::cout << "[VISION] State=NAVIGATING | Inference started" << std::endl;
     probe_.emplace(Probe{ground_->async_send_request(req), goal_epoch_, rgb_received_});
   }
 
@@ -434,16 +441,24 @@ class TaskNode final : public rclcpp::Node {
     if (!active) return false;
     ++navigation_frames_;
     if (!fresh) {
-      std::cout << "[VISION] State=NAVIGATING | Stale result discarded" << std::endl;
+      if (probe_outcome_ != "Stale result discarded") {
+        std::cout << "[VISION] State=NAVIGATING | Stale result discarded" << std::endl;
+        probe_outcome_ = "Stale result discarded";
+      }
       return false;
     }
     if (result->confirmed) {
       ++navigation_detections_;
       std::cout << "[VISION] State=NAVIGATING | Candidate detected and confirmed" << std::endl;
+      probe_outcome_.clear();
       return true;
     }
-    std::cout << "[VISION] State=NAVIGATING | "
-              << (result->candidates ? "Candidate rejected by caption" : "Target not detected") << std::endl;
+    const string outcome =
+        result->candidates ? "Candidate rejected by caption" : "Target not detected";
+    if (outcome != probe_outcome_) {
+      std::cout << "[VISION] State=NAVIGATING | " << outcome << std::endl;
+      probe_outcome_ = outcome;
+    }
     return false;
   }
 
@@ -475,6 +490,7 @@ class TaskNode final : public rclcpp::Node {
   Image::ConstSharedPtr latest_rgb_;
   uint64_t rgb_serial_ = 0, submitted_rgb_ = 0, goal_epoch_ = 0;
   std::optional<Probe> probe_;
+  string probe_outcome_;
   double planning_seconds_ = 0, navigation_seconds_ = 0, odom_seconds_ = 0, tf_seconds_ = 0;
   double inference_seconds_ = 0, caption_seconds_ = 0, final_verification_seconds_ = 0;
   size_t plan_requests_ = 0, observations_ = 0, navigation_frames_ = 0, navigation_detections_ = 0;
@@ -563,10 +579,13 @@ Views load_views(const string &path) {
   return views;
 }
 
-bool MotionWatch::stalled(double x, double y, int seconds) {
-  if (!since_ || std::hypot(x - x_, y - y_) >= 0.10) {
-    x_ = x;
-    y_ = y;
+bool MotionWatch::stalled(double distance_remaining, int seconds) {
+  if (!std::isfinite(distance_remaining)) return false;
+  // Reset only on real progress toward the goal. Nav2 recovery spin/backup
+  // moves the base but does not reduce distance_remaining, so it cannot hide
+  // a planner/controller loop behind the old 0.10 m displacement check.
+  if (!since_ || distance_remaining < best_ - 0.10) {
+    best_ = distance_remaining;
     since_ = seconds;
   }
   return seconds - *since_ >= 40;

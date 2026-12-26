@@ -4,6 +4,10 @@
   <xacro:arg name="controllers_file" default=""/>
   <xacro:arg name="evaluation_camera" default="false"/>
 
+  <!-- Omni-wheel roller ring: 24 rollers keep the contact ripple under 0.5 mm. -->
+  <xacro:property name="roller_count" value="24"/>
+  <xacro:property name="roller_ring_radius" value="0.05"/>
+
   <!-- ros2 control -->
   <ros2_control name="GzSimSystem" type="system">
     <hardware>
@@ -282,14 +286,16 @@
     </collision>
 
     <inertial>
-      <mass value="4.0"/>
+      <!-- Solid cylinder: m=10 kg, r=0.18 m, h=0.15 m, centered on visual/collision. -->
+      <origin xyz="0 0 0.105" rpy="0 0 0"/>
+      <mass value="10.0"/>
       <inertia
-        ixx="0.04"
+        ixx="0.0998"
         ixy="0"
         ixz="0"
-        iyy="0.04"
+        iyy="0.0998"
         iyz="0"
-        izz="0.065"/>
+        izz="0.162"/>
     </inertial>
   </link>
 
@@ -361,6 +367,24 @@
 
   </xacro:macro>
 
+  <!-- Evenly spaced roller ring around a wheel link. -->
+  <xacro:macro name="msl_roller_ring" params="suffix parent count i">
+    <xacro:if value="${i &lt; count}">
+      <xacro:property name="angle" value="${i * 2 * pi / count}"/>
+      <xacro:msl_roller
+        suffix="${suffix}_${i + 1}"
+        parent="${parent}"
+        xyz="${roller_ring_radius * cos(angle)} ${roller_ring_radius * sin(angle)} 0"
+        axis="${-sin(angle)} ${cos(angle)} 0"
+        v_yaw="${angle + pi / 2}"/>
+      <xacro:msl_roller_ring
+        suffix="${suffix}"
+        parent="${parent}"
+        count="${count}"
+        i="${i + 1}"/>
+    </xacro:if>
+  </xacro:macro>
+
   <!-- Omni wheel -->
   <xacro:macro name="msl_omni_wheel" params="suffix xyz rpy">
 
@@ -416,54 +440,11 @@
     </joint>
 
     <!-- Roller ring -->
-    <xacro:msl_roller
+    <xacro:msl_roller_ring
+      suffix="${suffix}"
       parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_1"
-      xyz="0.05 0.0 0"
-      axis="0 1 0"
-      v_yaw="1.570796327"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_2"
-      xyz="0.03536 0.03536 0"
-      axis="-0.7071 0.7071 0"
-      v_yaw="2.35619449"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_3"
-      xyz="0.0 0.05 0"
-      axis="-1 0 0"
-      v_yaw="3.141592654"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_4"
-      xyz="-0.03536 0.03536 0"
-      axis="-0.7071 -0.7071 0"
-      v_yaw="3.926990817"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_5"
-      xyz="-0.05 0.0 0"
-      axis="0 -1 0"
-      v_yaw="4.71238898"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_6"
-      xyz="-0.03536 -0.03536 0"
-      axis="0.7071 -0.7071 0"
-      v_yaw="5.497787144"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_7"
-      xyz="0.0 -0.05 0"
-      axis="1 0 0"
-      v_yaw="6.283185307"/>
-    <xacro:msl_roller
-      parent="athomesim_wheel_link_${suffix}"
-      suffix="${suffix}_8"
-      xyz="0.03536 -0.03536 0"
-      axis="0.7071 0.7071 0"
-      v_yaw="0.785398164"/>
+      count="${roller_count}"
+      i="0"/>
 
   </xacro:macro>
 
